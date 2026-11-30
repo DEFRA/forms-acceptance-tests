@@ -4,6 +4,7 @@ import { SelectPageTypePage } from '~/pages/SelectPageTypePage.js'
 import { SelectQuestionTypePage } from '~/pages/SelectQuestionTypePage.js'
 import { PageOverview } from '~/pages/PageOverview.js'
 import { EditQuestionPage } from '~/pages/EditQuestionPage.js'
+import { getPreviewUrl } from '~/tests/utils/preview.js'
 
 /**
  * Covers the "Minimum file count", "Maximum file count" and "Exact file
@@ -181,5 +182,120 @@ test.describe('1.15 - File upload: "Minimum", "Maximum" and "Exact" file count i
     await expect(errorSummary(page)).toContainText(
       'Enter an exact amount or choose the minimum and maximum range allowed'
     )
+  })
+})
+
+const UPLOAD_FILE = 'test-data/test_upload.txt'
+const MAX_FILES_REACHED =
+  'You have reached the maximum number of files. Please remove a file to upload more.'
+
+function uploadedRows(page: Page) {
+  return page.locator('#uploadedFilesContainer .govuk-summary-list__row')
+}
+
+/**
+ * Uploads one file and waits until it has finished uploading and scanning,
+ * so a following Continue isn't rejected as "not fully uploaded"
+ */
+async function uploadFile(page: Page) {
+  const finished = uploadedRows(page).filter({
+    has: page.locator('.govuk-tag', { hasText: 'Uploaded' })
+  })
+  const before = await finished.count()
+
+  await page.locator('input[type="file"]').setInputFiles(UPLOAD_FILE)
+
+  // Without JavaScript the upload needs the button; with it, choosing a file
+  // starts the upload and the button stays hidden
+  const uploadButton = page.getByRole('button', { name: 'Upload file' })
+  if (await uploadButton.isVisible()) {
+    await uploadButton.click()
+  }
+
+  await expect(finished).toHaveCount(before + 1, { timeout: 30_000 })
+}
+
+async function openPreview(
+  page: Page,
+  counts: FileCounts,
+  pageOverview: PageOverview,
+  editQuestionPage: EditQuestionPage
+) {
+  await saveFileCounts(counts, pageOverview, editQuestionPage)
+  await pageOverview.verifySuccessBanner('Changes saved successfully')
+  await page.goto(await getPreviewUrl(page))
+}
+
+async function continueAndExpectNextPage(page: Page) {
+  await page.getByRole('button', { name: 'Continue' }).click()
+  await expect(errorSummary(page)).toBeHidden()
+  await expect(page.getByRole('heading', { name: QUESTION })).toBeHidden()
+}
+
+test.describe('1.15 - File upload: file counts are enforced when filling in the form', () => {
+  test('1.15.7 - File upload in the form: with "Minimum" = 2, 1 file is rejected and 2 files continue', async ({
+    page,
+    pageOverview,
+    editQuestionPage
+  }) => {
+    await openPreview(page, { min: '2' }, pageOverview, editQuestionPage)
+
+    await uploadFile(page)
+    await page.getByRole('button', { name: 'Continue' }).click()
+    await expect(errorSummary(page)).toContainText(
+      'You must upload 2 files or more'
+    )
+
+    await uploadFile(page)
+    await expect(uploadedRows(page)).toHaveCount(2)
+    await continueAndExpectNextPage(page)
+  })
+
+  test('1.15.8 - File upload in the form: with "Maximum" = 2, a 3rd file cannot be uploaded and 2 files continue', async ({
+    page,
+    pageOverview,
+    editQuestionPage
+  }) => {
+    await openPreview(page, { max: '2' }, pageOverview, editQuestionPage)
+
+    await uploadFile(page)
+    await expect(page.getByText(MAX_FILES_REACHED)).toBeHidden()
+    await uploadFile(page)
+    await expect(uploadedRows(page)).toHaveCount(2)
+
+    await expect(page.getByText(MAX_FILES_REACHED)).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Upload file' })).toHaveCount(
+      0
+    )
+
+    // "Choose file" is still shown, but its form no longer posts to the
+    // uploader, so a 3rd file is never added
+    const fileInput = page.locator('input[type="file"]')
+    await expect(
+      page.locator('form').filter({ has: fileInput })
+    ).toHaveAttribute('action', '#')
+    await fileInput.setInputFiles(UPLOAD_FILE)
+    await page.reload()
+    await expect(uploadedRows(page)).toHaveCount(2)
+
+    await continueAndExpectNextPage(page)
+  })
+
+  test('1.15.9 - File upload in the form: with "Exact" = 2, 1 file is rejected and 2 files continue', async ({
+    page,
+    pageOverview,
+    editQuestionPage
+  }) => {
+    await openPreview(page, { exact: '2' }, pageOverview, editQuestionPage)
+
+    await uploadFile(page)
+    await page.getByRole('button', { name: 'Continue' }).click()
+    await expect(errorSummary(page)).toContainText(
+      'You must upload exactly 2 files'
+    )
+
+    await uploadFile(page)
+    await expect(uploadedRows(page)).toHaveCount(2)
+    await continueAndExpectNextPage(page)
   })
 })
