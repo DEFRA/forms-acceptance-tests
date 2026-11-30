@@ -298,4 +298,22 @@ test.describe('1.15 - File upload: file counts are enforced when filling in the 
     await expect(uploadedRows(page)).toHaveCount(2)
     await continueAndExpectNextPage(page)
   })
+
+  test('1.15.10 - File upload in the form: with "Exact" = 2, 3 files are rejected', async ({
+    page,
+    pageOverview,
+    editQuestionPage
+  }) => {
+    await openPreview(page, { exact: '2' }, pageOverview, editQuestionPage)
+
+    await uploadFile(page)
+    await uploadFile(page)
+    await uploadFile(page)
+    await expect(uploadedRows(page)).toHaveCount(3)
+
+    await page.getByRole('button', { name: 'Continue' }).click()
+    await expect(errorSummary(page)).toContainText(
+      'You must upload exactly 2 files'
+    )
+  })
 })

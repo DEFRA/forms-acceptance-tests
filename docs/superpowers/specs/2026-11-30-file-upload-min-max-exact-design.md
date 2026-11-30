@@ -46,11 +46,12 @@ laid out like `1.14`: same fixtures, `beforeEach` adds a file upload question,
 
 **Form preview (`1.15 - form`)**
 
-| Test   | Setting | Expected                                                                                                                                                   |
-| ------ | ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1.15.7 | Min 2   | 1 file → "You must upload 2 files or more"; 2 files → continues                                                                                            |
-| 1.15.8 | Max 2   | 2 files → "You have reached the maximum number of files…" warning, no Upload file button; a 3rd file chosen is not added (still 2 after reload); continues |
-| 1.15.9 | Exact 2 | 1 file → "You must upload exactly 2 files"; 2 files → continues                                                                                            |
+| Test    | Setting | Expected                                                                                                                                                   |
+| ------- | ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1.15.7  | Min 2   | 1 file → "You must upload 2 files or more"; 2 files → continues                                                                                            |
+| 1.15.8  | Max 2   | 2 files → "You have reached the maximum number of files…" warning, no Upload file button; a 3rd file chosen is not added (still 2 after reload); continues |
+| 1.15.9  | Exact 2 | 1 file → "You must upload exactly 2 files"; 2 files → continues                                                                                            |
+| 1.15.10 | Exact 2 | 3 files → "You must upload exactly 2 files"                                                                                                                |
 
 ## Calls made by the builder (Claude)
 
