@@ -179,6 +179,12 @@ export async function assertHeadingHierarchy(
     requireSingleH1 = true
   } = options
 
+  // A URL check passes as soon as navigation commits, while the HTML is still
+  // streaming in. Counting then can find the scope element before its headings
+  // have been parsed (seen on the large payment question page), so wait for
+  // the whole document first.
+  await page.waitForLoadState('domcontentloaded')
+
   const headingReport = await page.evaluate((scope) => {
     const root =
       document.querySelector(scope) ||
