@@ -13,6 +13,9 @@ export class EditQuestionPage extends BasePage {
   readonly declarationTextInput: Locator
   readonly minLengthInput: Locator
   readonly maxLengthInput: Locator
+  readonly minFilesInput: Locator
+  readonly maxFilesInput: Locator
+  readonly exactFilesInput: Locator
   readonly regexInput: Locator
   readonly classesInput: Locator
   readonly saveAndContinueButton: Locator
@@ -52,6 +55,9 @@ export class EditQuestionPage extends BasePage {
     this.declarationTextInput = page.getByLabel('Declaration text')
     this.minLengthInput = page.getByLabel('Minimum character length (optional)')
     this.maxLengthInput = page.getByLabel('Maximum character length (optional)')
+    this.minFilesInput = page.getByLabel('Minimum file count (optional)')
+    this.maxFilesInput = page.getByLabel('Maximum file count (optional)')
+    this.exactFilesInput = page.getByLabel('Exact file count (optional)')
     this.regexInput = page.getByLabel('Regex (optional)')
     this.classesInput = page.getByLabel('Classes (optional)')
     this.saveAndContinueButton = page.getByRole('button', {
@@ -126,6 +132,17 @@ export class EditQuestionPage extends BasePage {
     await this.minLengthInput.fill(minLength)
     await this.maxLengthInput.fill(maxLength)
     await this.regexInput.fill(regex)
+  }
+
+  /**
+   * Fills the file upload count settings that are given and leaves the rest
+   * alone. Takes strings so tests can enter invalid values.
+   */
+  async setFileCounts(counts: { min?: string; max?: string; exact?: string }) {
+    if (counts.min !== undefined) await this.minFilesInput.fill(counts.min)
+    if (counts.max !== undefined) await this.maxFilesInput.fill(counts.max)
+    if (counts.exact !== undefined)
+      await this.exactFilesInput.fill(counts.exact)
   }
 
   async enterDeclarationText(declarationText: string) {
