@@ -19,6 +19,8 @@ export class EditQuestionPage extends BasePage {
   readonly minChecksInput: Locator
   readonly maxChecksInput: Locator
   readonly exactChecksInput: Locator
+  readonly lowestNumberInput: Locator
+  readonly highestNumberInput: Locator
   readonly regexInput: Locator
   readonly classesInput: Locator
   readonly saveAndContinueButton: Locator
@@ -64,6 +66,12 @@ export class EditQuestionPage extends BasePage {
     this.minChecksInput = page.getByLabel('Minimum items (optional)')
     this.maxChecksInput = page.getByLabel('Maximum items (optional)')
     this.exactChecksInput = page.getByLabel('Exact items (optional)')
+    this.lowestNumberInput = page.getByLabel(
+      'Lowest number users can enter (optional)'
+    )
+    this.highestNumberInput = page.getByLabel(
+      'Highest number users can enter (optional)'
+    )
     this.regexInput = page.getByLabel('Regex (optional)')
     this.classesInput = page.getByLabel('Classes (optional)')
     this.saveAndContinueButton = page.getByRole('button', {
@@ -131,7 +139,18 @@ export class EditQuestionPage extends BasePage {
   }
 
   async expandAdditionalSettings() {
-    await this.page.getByText('Additional settings (optional)').click()
+    // Some question types (such as maps) show the section open already, so
+    // only click when it is closed or the click would close it. Others (such
+    // as location fields before a format is chosen) show a plain heading with
+    // no <details>, so just click as before.
+    const toggle = this.page.getByText('Additional settings (optional)')
+    const details = this.page.locator('details', { has: toggle })
+    const isOpen =
+      (await details.count()) > 0 &&
+      (await details.evaluate((el) => (el as HTMLDetailsElement).open))
+    if (!isOpen) {
+      await toggle.click()
+    }
   }
 
   async setAnswerLimits(minLength: string, maxLength: string, regex: string) {
@@ -160,6 +179,29 @@ export class EditQuestionPage extends BasePage {
     if (counts.max !== undefined) await this.maxChecksInput.fill(counts.max)
     if (counts.exact !== undefined)
       await this.exactChecksInput.fill(counts.exact)
+  }
+
+  /**
+   * Geospatial questions label their feature counts "Minimum items",
+   * "Maximum items" and "Exact items", the same as checkboxes
+   */
+  async setFeatureCounts(counts: {
+    min?: string
+    max?: string
+    exact?: string
+  }) {
+    await this.setCheckCounts(counts)
+  }
+
+  /**
+   * Fills the number range settings that are given and leaves the rest
+   * alone. Takes strings so tests can enter invalid values.
+   */
+  async setNumberRange(range: { lowest?: string; highest?: string }) {
+    if (range.lowest !== undefined)
+      await this.lowestNumberInput.fill(range.lowest)
+    if (range.highest !== undefined)
+      await this.highestNumberInput.fill(range.highest)
   }
 
   async enterDeclarationText(declarationText: string) {
