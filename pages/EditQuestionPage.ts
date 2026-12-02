@@ -16,6 +16,9 @@ export class EditQuestionPage extends BasePage {
   readonly minFilesInput: Locator
   readonly maxFilesInput: Locator
   readonly exactFilesInput: Locator
+  readonly minChecksInput: Locator
+  readonly maxChecksInput: Locator
+  readonly exactChecksInput: Locator
   readonly regexInput: Locator
   readonly classesInput: Locator
   readonly saveAndContinueButton: Locator
@@ -58,6 +61,9 @@ export class EditQuestionPage extends BasePage {
     this.minFilesInput = page.getByLabel('Minimum file count (optional)')
     this.maxFilesInput = page.getByLabel('Maximum file count (optional)')
     this.exactFilesInput = page.getByLabel('Exact file count (optional)')
+    this.minChecksInput = page.getByLabel('Minimum items (optional)')
+    this.maxChecksInput = page.getByLabel('Maximum items (optional)')
+    this.exactChecksInput = page.getByLabel('Exact items (optional)')
     this.regexInput = page.getByLabel('Regex (optional)')
     this.classesInput = page.getByLabel('Classes (optional)')
     this.saveAndContinueButton = page.getByRole('button', {
@@ -143,6 +149,17 @@ export class EditQuestionPage extends BasePage {
     if (counts.max !== undefined) await this.maxFilesInput.fill(counts.max)
     if (counts.exact !== undefined)
       await this.exactFilesInput.fill(counts.exact)
+  }
+
+  /**
+   * Fills the checkboxes item count settings that are given and leaves the
+   * rest alone. Takes strings so tests can enter invalid values.
+   */
+  async setCheckCounts(counts: { min?: string; max?: string; exact?: string }) {
+    if (counts.min !== undefined) await this.minChecksInput.fill(counts.min)
+    if (counts.max !== undefined) await this.maxChecksInput.fill(counts.max)
+    if (counts.exact !== undefined)
+      await this.exactChecksInput.fill(counts.exact)
   }
 
   async enterDeclarationText(declarationText: string) {
