@@ -28,7 +28,9 @@ import {
  * in forms-manager (MANAGER_BASE_URL, default http://localhost:3001).
  */
 
-test.describe.configure({ timeout: 90_000 })
+// The slowest test takes about 5s locally and 10s on CI. 30s leaves room for a
+// slow harness without a stuck test holding the run for long
+test.describe.configure({ timeout: 30_000 })
 
 // "Clear live API key" only empties the field: saving with it blank leaves the
 // stored key in place (designer savePaymentSecrets skips blank keys and never

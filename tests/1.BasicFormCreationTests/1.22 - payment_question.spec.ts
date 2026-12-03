@@ -23,9 +23,10 @@ import {
  * working GOV.UK Pay test key and the designer must reach the internet.
  */
 
-// Applies to hooks as well as the tests, so creating the form is not held to
-// the 15 second global timeout
-test.describe.configure({ timeout: 90_000 })
+// Creating the form doesn't fit the 15 second global timeout on a slow harness.
+// The slowest test takes about 5s locally and 10s on CI, so 30s leaves room
+// without a stuck test holding the run for long
+test.describe.configure({ timeout: 30_000 })
 
 const AMOUNT_RANGE_ERROR =
   'Enter a valid payment amount between £0.00 and £100,000'
@@ -59,6 +60,8 @@ test.describe('1.22 - Payment question: amount', () => {
   for (const { amount, label } of [
     { amount: '0', label: '£0.00' },
     { amount: '0.01', label: '£0.01' },
+    // One decimal place is accepted and shown with two
+    { amount: '15.1', label: '£15.10' },
     { amount: '100000', label: '£100,000.00' }
   ]) {
     test(`1.22.3 - amount ${amount} (boundary) is saved and shown as ${label}`, async ({
