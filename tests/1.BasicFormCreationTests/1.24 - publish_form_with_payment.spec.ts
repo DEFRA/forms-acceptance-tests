@@ -33,9 +33,10 @@ import {
  * share one form and run in order.
  */
 
-// Each test takes 2s or less. The shared setup (form, pages, publishing
-// details) takes about 12s locally and is given more time below
-test.describe.configure({ mode: 'serial', timeout: 30_000 })
+// Each test takes 2s or less, so the 15s global timeout is enough. The shared
+// setup (form, pages, publishing details) takes about 12s locally and is given
+// more time below
+test.describe.configure({ mode: 'serial' })
 
 const PENDING_BANNER =
   'Republish the form to use the updated live API key. Contact the Defra Forms team if you don’t have permission to publish forms.'
@@ -48,7 +49,7 @@ test.describe('1.24 - Publishing a form with a payment question', () => {
   let paymentPageUrl: string
 
   test.beforeAll(async ({ browser }, testInfo) => {
-    test.setTimeout(45_000)
+    test.setTimeout(30_000)
 
     // A page made here does not get the project's sign-in state or base URL
     const { storageState, baseURL } = testInfo.project.use
