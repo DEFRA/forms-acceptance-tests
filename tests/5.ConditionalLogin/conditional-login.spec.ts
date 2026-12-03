@@ -1,6 +1,7 @@
 import { test, expect, Page, TestInfo } from '@playwright/test'
 import { FormPage } from '~/pages/FormPage.js'
 import { LibraryPage } from '~/pages/LibraryPage.js'
+import { currentUser } from '~/tests/utils/users.js'
 
 async function createForm(page: Page, formName: string, testInfo?: TestInfo) {
   const formPage = new FormPage(page)
@@ -23,7 +24,7 @@ test('should be logged in and on the library page', async ({ page }) => {
   // Use explicit regex otherwise may match additional elements on the page
   await expect(
     page.getByRole('link', {
-      name: new RegExp(String.raw`${process.env.AUTH_DISPLAY_NAME}`)
+      name: new RegExp(String.raw`${currentUser().displayName}`)
     })
   ).toBeVisible()
 })

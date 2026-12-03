@@ -12,6 +12,7 @@ allure-report/
 allure-results/
 FAILED
 user.json
+playwright/.auth/
 playwright-report/
 test-results/
 .env

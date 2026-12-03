@@ -145,6 +145,9 @@ export class EditQuestionPage extends BasePage {
     // no <details>, so just click as before.
     const toggle = this.page.getByText('Additional settings (optional)')
     const details = this.page.locator('details', { has: toggle })
+    // Wait for the page, or a slow load counts no <details> and the click
+    // closes a section that was open
+    await toggle.waitFor()
     const isOpen =
       (await details.count()) > 0 &&
       (await details.evaluate((el) => (el as HTMLDetailsElement).open))
