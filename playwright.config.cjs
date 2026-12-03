@@ -1,5 +1,11 @@
 import { defineConfig, devices } from '@playwright/test'
 
+// Each worker signs in as its own user (see tests/utils/users.ts), because
+// workers sharing a designer session overwrite each other's form answers.
+// Playwright loads this file again in every worker with TEST_PARALLEL_INDEX
+// set, so each worker picks up its own session file
+const storageState = `playwright/.auth/user-${process.env.TEST_PARALLEL_INDEX ?? 0}.json`
+
 export default defineConfig({
   globalSetup: require.resolve('./global-setup'),
   globalTeardown: require.resolve('./global-teardown'),
@@ -8,7 +14,8 @@ export default defineConfig({
   expect: {
     timeout: 2000
   },
-  workers: process.env.CI ? 1 : undefined,
+  // One acceptance user exists for each of up to 3 workers
+  workers: process.env.CI ? 1 : 3,
 
   projects: [
     {
@@ -21,7 +28,7 @@ export default defineConfig({
         screenshot: 'only-on-failure',
         video: 'retain-on-failure',
         channel: 'chrome',
-        storageState: 'playwright/.auth/user.json',
+        storageState,
         baseURL: process.env.BASE_URL ?? 'http://localhost:3000',
         acceptDownloads: true
       }
@@ -33,7 +40,7 @@ export default defineConfig({
         ...devices['Desktop Chrome'],
         trace: 'on-first-retry',
         channel: 'chrome',
-        storageState: 'playwright/.auth/user.json',
+        storageState,
         baseURL: process.env.BASE_URL ?? 'http://localhost:3000',
         acceptDownloads: true
       }

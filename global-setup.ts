@@ -1,52 +1,64 @@
 import { chromium, FullConfig } from '@playwright/test'
-import path from 'node:path'
 import { LoginPage } from '~/pages/LoginPage.js'
 import dotenv from 'dotenv'
 import fs from 'node:fs'
+import {
+  AUTH_DIR,
+  TestUser,
+  currentUser,
+  saveWorkerUser,
+  storageStatePath,
+  usersForWorkers
+} from '~/tests/utils/users.js'
 
 dotenv.config()
 
-const __dirname = path.dirname('playwright/.auth/user.json')
-
-const authFile = path.join(__dirname, 'user.json')
 const TWENTY_MINUTES = 20 * 60 * 1000
 
-async function globalSetup(_config: FullConfig) {
-  let shouldLogin = true
-  if (fs.existsSync(authFile)) {
-    const stats = fs.statSync(authFile)
-    const now = Date.now()
-    const mtime = stats.mtime.getTime()
-    if (now - mtime < TWENTY_MINUTES) {
-      // user.json is fresh, no need to login again
-      shouldLogin = false
+/** A saved session is reused if it is recent and belongs to the same user */
+function hasFreshSession(parallelIndex: number, user: TestUser) {
+  const authFile = storageStatePath(parallelIndex)
+  if (!fs.existsSync(authFile)) {
+    return false
+  }
+  try {
+    if (currentUser(parallelIndex).username !== user.username) {
+      return false
+    }
+  } catch {
+    return false
+  }
+  return Date.now() - fs.statSync(authFile).mtime.getTime() < TWENTY_MINUTES
+}
+
+async function login(parallelIndex: number, user: TestUser) {
+  const browser = await chromium.launch()
+  const page = await browser.newPage()
+  const loginPage = new LoginPage(page, user.displayName)
+  await page.goto('http://localhost:3000/library')
+  await loginPage.login(user.username, user.password)
+  await loginPage.verifyUserLoggedIn()
+  await page.context().storageState({ path: storageStatePath(parallelIndex) })
+  saveWorkerUser(parallelIndex, user)
+  await browser.close()
+}
+
+async function globalSetup(config: FullConfig) {
+  fs.mkdirSync(AUTH_DIR, { recursive: true })
+  const users = usersForWorkers(config.workers)
+
+  await Promise.all(
+    users.map(async (user, parallelIndex) => {
+      if (hasFreshSession(parallelIndex, user)) {
+        // eslint-disable-next-line no-console
+        console.log(`Using existing authentication state for ${user.username}.`)
+        return
+      }
+      await login(parallelIndex, user)
       // eslint-disable-next-line no-console
-      console.log('Using existing authentication state.')
-    }
-  }
-
-  if (shouldLogin) {
-    const browser = await chromium.launch()
-    const page = await browser.newPage()
-    const displayName = process.env.AUTH_DISPLAY_NAME
-    const email = process.env.AUTH_EMAIL
-    const password = process.env.AUTH_PASSWORD
-
-    if (!email || !password || !displayName) {
-      throw new Error(
-        'Authentication credentials not found in environment variables.'
-      )
-    }
-
-    const loginPage = new LoginPage(page, displayName)
-    await page.goto('http://localhost:3000/library')
-    await loginPage.login(email, password)
-    await loginPage.verifyUserLoggedIn()
-    await page.context().storageState({ path: authFile })
-    await browser.close()
-    // eslint-disable-next-line no-console
-    console.log('Logged in and saved new authentication state.')
-  }
+      console.log(`Logged in as ${user.username} and saved its state.`)
+    })
+  )
 }
 
 export default globalSetup
