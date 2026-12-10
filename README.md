@@ -59,7 +59,12 @@ npm run test
 
 ### Running the Playwright tests in parallel
 
-The Playwright tests run with 3 workers locally (`npm run test:playwright`) and 1 worker in CI.
+The Playwright tests run with 1 worker by default, locally and in CI. To run them in parallel, ask for up to
+3 workers:
+
+```bash
+npm run test:playwright -- --workers 3
+```
 
 Each worker signs in to forms-designer as its own user. Workers that share a sign-in break each other's
 tests, because the designer keeps work in progress (such as the answers in the create-form journey) in the
@@ -70,7 +75,7 @@ How it works:
 - **Who signs in.** With more than one worker, worker N signs in as the mock OIDC user `acceptance-N+1`
   (`acceptance-1`, `acceptance-2`, `acceptance-3`, all with the password `password`). These users come with
   the test harness in forms-development-tools (`oidc-config` `users.yml` and `seed-users.json`). With one
-  worker (`--workers 1`, and in CI) the `AUTH_EMAIL`, `AUTH_PASSWORD` and `AUTH_DISPLAY_NAME` user from
+  worker (the default) the `AUTH_EMAIL`, `AUTH_PASSWORD` and `AUTH_DISPLAY_NAME` user from
   `.env` is used instead, as before.
 - **Signing in once.** `global-setup.ts` signs every user in before the tests start and saves each session
   to `playwright/.auth/user-<worker index>.json`, with a `user-<worker index>.meta.json` file that records

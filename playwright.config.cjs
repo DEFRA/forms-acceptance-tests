@@ -14,8 +14,9 @@ export default defineConfig({
   expect: {
     timeout: 2000
   },
-  // One acceptance user exists for each of up to 3 workers
-  workers: process.env.CI ? 1 : 3,
+  // One worker by default, locally and in CI. Pass --workers 2 or 3 to run in
+  // parallel: one acceptance user exists for each of up to 3 workers
+  workers: 1,
 
   projects: [
     {
