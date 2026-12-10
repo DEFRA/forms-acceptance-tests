@@ -36,7 +36,9 @@ test('1.6.1 - should navigate to terms and conditions page and agree', async ({
 
   // Verify redirected back to overview with success notification
   await page.waitForURL('**/library/**')
-  await expect(page.getByText('Terms and conditions accepted')).toBeVisible()
+  await expect(
+    page.getByLabel('Success').getByText('Terms and conditions accepted')
+  ).toBeVisible()
 
   // Verify T&C now shows as 'Agreed'
   await expect(page.getByText('Agreed')).toBeVisible()

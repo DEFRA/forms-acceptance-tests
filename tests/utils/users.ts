@@ -15,7 +15,7 @@ import path from 'node:path'
 export const AUTH_DIR = 'playwright/.auth'
 
 /** Mock OIDC users set up for parallel workers, password "password" */
-export const ACCEPTANCE_USER_COUNT = 3
+export const ACCEPTANCE_USER_COUNT = 5
 
 export interface TestUser {
   username: string

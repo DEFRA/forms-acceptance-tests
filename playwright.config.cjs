@@ -6,6 +6,8 @@ import { defineConfig, devices } from '@playwright/test'
 // set, so each worker picks up its own session file
 const storageState = `playwright/.auth/user-${process.env.TEST_PARALLEL_INDEX ?? 0}.json`
 
+const FORM_HISTORY_TEST = /3\.7 - form_history\.spec\.ts/
+
 export default defineConfig({
   globalSetup: require.resolve('./global-setup'),
   globalTeardown: require.resolve('./global-teardown'),
@@ -14,14 +16,15 @@ export default defineConfig({
   expect: {
     timeout: 2000
   },
-  // One worker by default, locally and in CI. Pass --workers 2 or 3 to run in
-  // parallel: one acceptance user exists for each of up to 3 workers
-  workers: 1,
+  // One acceptance user exists for each of up to 5 workers. 3 locally, as a
+  // laptop running the harness slows down past that; CI tries 5
+  workers: process.env.CI ? 5 : 3,
 
   projects: [
     {
       name: 'Google Chrome',
       testDir: 'tests/',
+      testIgnore: FORM_HISTORY_TEST,
 
       use: {
         ...devices['Desktop Chrome'],
@@ -40,6 +43,25 @@ export default defineConfig({
       use: {
         ...devices['Desktop Chrome'],
         trace: 'on-first-retry',
+        channel: 'chrome',
+        storageState,
+        baseURL: process.env.BASE_URL ?? 'http://localhost:3000',
+        acceptDownloads: true
+      }
+    },
+    {
+      // Form history comes through the audit queue, which falls behind while
+      // several workers create forms. Run it once the other tests are done
+      // and the queue has had time to catch up
+      name: 'form history',
+      testDir: 'tests/',
+      testMatch: FORM_HISTORY_TEST,
+      dependencies: ['Google Chrome', 'accessibility'],
+      use: {
+        ...devices['Desktop Chrome'],
+        trace: 'on-first-retry',
+        screenshot: 'only-on-failure',
+        video: 'retain-on-failure',
         channel: 'chrome',
         storageState,
         baseURL: process.env.BASE_URL ?? 'http://localhost:3000',
