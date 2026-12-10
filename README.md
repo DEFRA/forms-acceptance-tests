@@ -8,6 +8,7 @@ The template to create a service that runs WDIO tests against an environment.
       - [Node.js](#nodejs)
     - [Setup](#setup)
     - [Running local tests](#running-local-tests)
+    - [Running the Playwright tests in parallel](#running-the-playwright-tests-in-parallel)
     - [Running on GitHub](#running-on-github)
   - [Licence](#licence)
     - [About the licence](#about-the-licence)
@@ -55,6 +56,37 @@ Once it has started (usually takes around 10 seconds once all Docker images have
 ```bash
 npm run test
 ```
+
+### Running the Playwright tests in parallel
+
+The Playwright tests run with 3 workers locally (`npm run test:playwright`) and 1 worker in CI.
+
+Each worker signs in to forms-designer as its own user. Workers that share a sign-in break each other's
+tests, because the designer keeps work in progress (such as the answers in the create-form journey) in the
+user's session. Two workers signed in as the same user overwrite each other's answers.
+
+How it works:
+
+- **Who signs in.** With more than one worker, worker N signs in as the mock OIDC user `acceptance-N+1`
+  (`acceptance-1`, `acceptance-2`, `acceptance-3`, all with the password `password`). These users come with
+  the test harness in forms-development-tools (`oidc-config` `users.yml` and `seed-users.json`). With one
+  worker (`--workers 1`, and in CI) the `AUTH_EMAIL`, `AUTH_PASSWORD` and `AUTH_DISPLAY_NAME` user from
+  `.env` is used instead, as before.
+- **Signing in once.** `global-setup.ts` signs every user in before the tests start and saves each session
+  to `playwright/.auth/user-<worker index>.json`, with a `user-<worker index>.meta.json` file that records
+  who the session belongs to. A saved session is reused if it is less than 20 minutes old and belongs to
+  the same user, so repeated runs skip the sign-in.
+- **Picking up the session.** Playwright loads `playwright.config.cjs` again in every worker with
+  `TEST_PARALLEL_INDEX` set, so each worker's `storageState` points at its own session file.
+- **Checking the signed-in user in a test.** Use `currentUser()` from `tests/utils/users.ts` rather than
+  `AUTH_DISPLAY_NAME`, which is only right with one worker.
+
+The user list lives in `tests/utils/users.ts`. To run more than 3 workers, add more `acceptance-N` users to
+forms-development-tools and raise `ACCEPTANCE_USER_COUNT`. Asking for more workers than there are users
+fails at the start of the run with a message saying so.
+
+If tests fail because a session is out of date (for example after the harness restarts), delete
+`playwright/.auth/` and run again to sign in afresh.
 
 ### Running on GitHub
 
