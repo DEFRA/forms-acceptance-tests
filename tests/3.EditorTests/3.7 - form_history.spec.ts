@@ -7,7 +7,9 @@ import {
 test('should show draft edit history after adding questions across edit sessions', async ({
   page
 }) => {
-  test.slow() // as we have to wait for the history to update
+  // History comes through the audit queue, which can be minutes behind after a
+  // parallel run, so allow time for it to catch up
+  test.setTimeout(240_000)
   const { formName, formPage, selectPageTypePage, selectQuestionTypePage } =
     await createDraftFormWithDefaults(page, 'History test form')
 
@@ -51,14 +53,14 @@ test('should show draft edit history after adding questions across edit sessions
     page.getByRole('heading', { name: /Form history/ })
   ).toBeVisible()
 
-  // as history can take some time to update, polling the page for a min
+  // as history can take some time to update, polling the page for up to 3 min
   await expect(async () => {
     await page.reload()
     await expect(page.locator('main')).toHaveText(
       /Draft edited|Edited the draft form/
     )
   }).toPass({
-    timeout: 60_000,
+    timeout: 180_000,
     intervals: [2_000, 3_000, 5_000]
   })
 

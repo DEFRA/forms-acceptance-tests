@@ -35,7 +35,9 @@ test('1.4.1 - should add an email address for form submissions', async ({
   expect(
     (await formPage.successBannerEmailUpdatedIsDisplayed()).isVisible
   ).toBeTruthy()
-  expect(await page.getByText(submissionsEmail).isVisible()).toBeTruthy()
+  expect(
+    await page.getByText(submissionsEmail, { exact: true }).isVisible()
+  ).toBeTruthy()
 })
 
 test('1.4.2 - should update email address for form submissions', async ({
@@ -64,7 +66,9 @@ test('1.4.2 - should update email address for form submissions', async ({
   expect(
     (await formPage.successBannerEmailUpdatedIsDisplayed()).isVisible
   ).toBeTruthy()
-  expect(await page.getByText(submissionsEmail).isVisible()).toBeTruthy()
+  expect(
+    await page.getByText(submissionsEmail, { exact: true }).isVisible()
+  ).toBeTruthy()
 
   await formPage.changeEmailAddressLink.click()
 
@@ -74,7 +78,9 @@ test('1.4.2 - should update email address for form submissions', async ({
   await page.waitForLoadState('networkidle')
 
   // Assert the new email is visible
-  await expect(page.getByText('new-admin@test.gov.uk')).toBeVisible({
+  await expect(
+    page.getByText('new-admin@test.gov.uk', { exact: true })
+  ).toBeVisible({
     timeout: 10000
   })
 })
@@ -122,7 +128,7 @@ test('1.4.4 - should add a phone number for support', async ({ page }) => {
   await formPage.saveAndContinueButton.click()
 
   // Verify the phone number was entered (e.g., appears on the page or in a summary)
-  await expect(page.getByText(supportPhone)).toBeVisible()
+  await expect(page.getByText(supportPhone, { exact: true })).toBeVisible()
 })
 
 test('1.4.5 - should update phone number for support', async ({ page }) => {
@@ -143,7 +149,7 @@ test('1.4.5 - should update phone number for support', async ({ page }) => {
   await formPage.supportPhoneInput.fill(initialPhone)
   await formPage.saveAndContinueButton.click()
   await page.waitForLoadState('networkidle')
-  await expect(page.getByText(initialPhone)).toBeVisible()
+  await expect(page.getByText(initialPhone, { exact: true })).toBeVisible()
 
   // Update the phone number for support
   const updatedPhone = '09876 543210'
@@ -151,7 +157,7 @@ test('1.4.5 - should update phone number for support', async ({ page }) => {
   await formPage.supportPhoneInput.fill(updatedPhone)
   await formPage.saveAndContinueButton.click()
   await page.waitForLoadState('networkidle')
-  await expect(page.getByText(updatedPhone)).toBeVisible()
+  await expect(page.getByText(updatedPhone, { exact: true })).toBeVisible()
 })
 
 test('1.4.6 - should add email address for support', async ({ page }) => {
@@ -177,9 +183,9 @@ test('1.4.6 - should add email address for support', async ({ page }) => {
 
   await formPage.saveAndContinueButton.click()
   await page.waitForLoadState('networkidle')
-  await expect(page.getByText(supportEmail)).toBeVisible()
+  await expect(page.getByText(supportEmail, { exact: true })).toBeVisible()
   await expect(
-    page.getByText('We aim to respond within 10 working days')
+    page.getByText('We aim to respond within 10 working days', { exact: true })
   ).toBeVisible()
 })
 
@@ -205,9 +211,9 @@ test('1.4.7 - should update email address for support', async ({ page }) => {
     .fill('We aim to respond within 10 working days')
   await formPage.saveAndContinueButton.click()
   await page.waitForLoadState('networkidle')
-  await expect(page.getByText(supportEmail)).toBeVisible()
+  await expect(page.getByText(supportEmail, { exact: true })).toBeVisible()
   await expect(
-    page.getByText('We aim to respond within 10 working days')
+    page.getByText('We aim to respond within 10 working days', { exact: true })
   ).toBeVisible()
 
   // Update the email address for support
@@ -218,7 +224,9 @@ test('1.4.7 - should update email address for support', async ({ page }) => {
     .fill(updatedSupportEmail)
   await formPage.saveAndContinueButton.click()
   await page.waitForLoadState('networkidle')
-  await expect(page.getByText(updatedSupportEmail)).toBeVisible()
+  await expect(
+    page.getByText(updatedSupportEmail, { exact: true })
+  ).toBeVisible()
 })
 
 test('1.4.8 - should add online contact link for support', async ({ page }) => {
@@ -249,8 +257,12 @@ test('1.4.8 - should add online contact link for support', async ({ page }) => {
   await textToDescribeTheContact.fill(textForOnlineSupport)
   await formPage.saveAndContinueButton.click()
   await page.waitForLoadState('networkidle')
-  await expect(page.getByText(supportContactLink)).toBeVisible()
-  await expect(page.getByText(textForOnlineSupport)).toBeVisible()
+  await expect(
+    page.getByText(supportContactLink, { exact: true })
+  ).toBeVisible()
+  await expect(
+    page.getByText(textForOnlineSupport, { exact: true })
+  ).toBeVisible()
 })
 
 test('1.4.9 - should add what happens next', async ({ page }) => {
@@ -275,7 +287,9 @@ test('1.4.9 - should add what happens next', async ({ page }) => {
   await whatHappensNextInput.fill(whatHappensNextText)
   await formPage.saveAndContinueButton.click()
   await page.waitForLoadState('networkidle')
-  await expect(page.getByText(whatHappensNextText)).toBeVisible()
+  await expect(
+    page.getByText(whatHappensNextText, { exact: true })
+  ).toBeVisible()
 })
 
 test('1.4.10 - should update what happens next', async ({ page }) => {
@@ -300,7 +314,9 @@ test('1.4.10 - should update what happens next', async ({ page }) => {
   await whatHappensNextInput.fill(whatHappensNextText)
   await formPage.saveAndContinueButton.click()
   await page.waitForLoadState('networkidle')
-  await expect(page.getByText(whatHappensNextText)).toBeVisible()
+  await expect(
+    page.getByText(whatHappensNextText, { exact: true })
+  ).toBeVisible()
 
   // Update what happens next
   const updatedWhatHappensNextText =
@@ -309,7 +325,9 @@ test('1.4.10 - should update what happens next', async ({ page }) => {
   await whatHappensNextInput.fill(updatedWhatHappensNextText)
   await formPage.saveAndContinueButton.click()
   await page.waitForLoadState('networkidle')
-  await expect(page.getByText(updatedWhatHappensNextText)).toBeVisible()
+  await expect(
+    page.getByText(updatedWhatHappensNextText, { exact: true })
+  ).toBeVisible()
 })
 
 test('1.4.11 - should add a privacy notice URL for the form', async ({
@@ -337,7 +355,7 @@ test('1.4.11 - should add a privacy notice URL for the form', async ({
   await privacyNoticePage.clickSaveAndContinue()
 
   // Assert the dummy URL is visible on the page (update selector if needed)
-  await expect(page.getByText(dummyUrl)).toBeVisible()
+  await expect(page.getByText(dummyUrl, { exact: true })).toBeVisible()
 })
 
 test('1.4.12 - should add a privacy notice markdown content for the form', async ({
@@ -393,5 +411,5 @@ test('1.4.13 - should amend team name', async ({ page }) => {
   await page.waitForLoadState('networkidle')
 
   // Assert the updated team name is visible
-  await expect(page.getByText(updatedTeamName)).toBeVisible()
+  await expect(page.getByText(updatedTeamName, { exact: true })).toBeVisible()
 })

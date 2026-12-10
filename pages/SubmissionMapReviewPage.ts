@@ -73,10 +73,9 @@ export class SubmissionMapReviewPage {
    */
   async verifyMapJS(map: Locator, count: number = 1) {
     if (count > 1) {
-      await expect(await map.locator('canvas.maplibregl-canvas').count()).toBe(
-        count
-      )
-      await expect(await map.locator(MAP_SEARCH_BUTTON).count()).toBe(count)
+      // toHaveCount retries until the maps have loaded
+      await expect(map.locator('canvas.maplibregl-canvas')).toHaveCount(count)
+      await expect(map.locator(MAP_SEARCH_BUTTON)).toHaveCount(count)
     } else {
       await expect(map.locator('canvas.maplibregl-canvas')).toBeVisible()
       await expect(map.locator(MAP_SEARCH_BUTTON)).toBeVisible()

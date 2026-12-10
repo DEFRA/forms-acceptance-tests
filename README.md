@@ -8,6 +8,7 @@ The template to create a service that runs WDIO tests against an environment.
       - [Node.js](#nodejs)
     - [Setup](#setup)
     - [Running local tests](#running-local-tests)
+    - [Running the Playwright tests in parallel](#running-the-playwright-tests-in-parallel)
     - [Running on GitHub](#running-on-github)
   - [Licence](#licence)
     - [About the licence](#about-the-licence)
@@ -55,6 +56,53 @@ Once it has started (usually takes around 10 seconds once all Docker images have
 ```bash
 npm run test
 ```
+
+### Running the Playwright tests in parallel
+
+The Playwright tests run with 3 workers (`npm run test:playwright`), locally and in CI. Up to 5 work, but
+with 5 a laptop running the harness slows down enough for tests to time out, so use `--workers 5` only on a
+powerful machine. To choose the number of workers, pass `--workers`:
+
+```bash
+npm run test:playwright -- --workers 1
+```
+
+Parallel runs need the `acceptance-N` users in your local harness, which forms-development-tools has on
+`main`: `acceptance-1` to `acceptance-3` since PR #70, and `acceptance-4` and `acceptance-5` since
+PR #73. If your harness was started from an older checkout, pull `main` and restart the harness (or
+`docker restart oidc-mock-test` and re-run the user seeding in `run-harness.sh`).
+
+Each worker signs in to forms-designer as its own user. The designer allows one active session per user: a
+new sign-in drops the user's older sessions. Workers signed in as the same user keep knocking each other
+out, and a form submitted while that happens loses its answers.
+
+How it works:
+
+- **Who signs in.** With more than one worker, worker N signs in as the mock OIDC user `acceptance-N+1`
+  (`acceptance-1` to `acceptance-5`, all with the password `password`). These users come with the test
+  harness in forms-development-tools (`oidc-config` `users.yml` and `seed-users.json`). With one
+  worker (`--workers 1`) the `AUTH_EMAIL`, `AUTH_PASSWORD` and `AUTH_DISPLAY_NAME` user from
+  `.env` is used instead, as before.
+- **Signing in once.** `global-setup.ts` signs every user in before the tests start and saves each session
+  to `playwright/.auth/user-<worker index>.json`, with a `user-<worker index>.meta.json` file that records
+  who the session belongs to. A saved session is reused if it is less than 20 minutes old and belongs to
+  the same user, so repeated runs skip the sign-in.
+- **Picking up the session.** Playwright loads `playwright.config.cjs` again in every worker with
+  `TEST_PARALLEL_INDEX` set, so each worker's `storageState` points at its own session file.
+- **Checking the signed-in user in a test.** Use `currentUser()` from `tests/utils/users.ts` rather than
+  `AUTH_DISPLAY_NAME`, which is only right with one worker.
+
+The user list lives in `tests/utils/users.ts`. To run more than 5 workers, add more `acceptance-N` users to
+forms-development-tools and raise `ACCEPTANCE_USER_COUNT`. Asking for more workers than there are users
+fails at the start of the run with a message saying so.
+
+Form history comes through the audit queue, which falls behind while several workers create forms. The form
+history test (3.7) runs in its own `form history` project after the other tests, and waits up to 3 minutes
+for the history to appear. That project depends on the others, so Playwright skips it if an earlier test
+fails.
+
+If tests fail because a session is out of date (for example after the harness restarts), delete
+`playwright/.auth/` and run again to sign in afresh.
 
 ### Running on GitHub
 
