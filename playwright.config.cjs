@@ -16,9 +16,9 @@ export default defineConfig({
   expect: {
     timeout: 2000
   },
-  // One acceptance user exists for each of up to 5 workers. 3 locally, as a
-  // laptop running the harness slows down past that; CI tries 5
-  workers: process.env.CI ? 5 : 3,
+  // One acceptance user exists for each of up to 5 workers. 3 by default, as
+  // a laptop running the harness slows down past that
+  workers: 3,
 
   projects: [
     {

@@ -59,9 +59,9 @@ npm run test
 
 ### Running the Playwright tests in parallel
 
-The Playwright tests run with 3 workers locally (`npm run test:playwright`) and 5 workers in CI. With 5
-workers a laptop running the harness slows down enough for tests to time out, so use `--workers 5` locally
-only on a powerful machine. To choose the number of workers, pass `--workers`:
+The Playwright tests run with 3 workers (`npm run test:playwright`), locally and in CI. Up to 5 work, but
+with 5 a laptop running the harness slows down enough for tests to time out, so use `--workers 5` only on a
+powerful machine. To choose the number of workers, pass `--workers`:
 
 ```bash
 npm run test:playwright -- --workers 1
