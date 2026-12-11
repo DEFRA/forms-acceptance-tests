@@ -55,7 +55,9 @@ test('1.1.2 - Missing page heading error when adding second question', async ({
 
   // Add another question
   await formPage.addAnotherQuestion()
-  await formPage.checkErrorIsDisplayed()
+  await formPage.checkErrorIsDisplayed(
+    'Pages with more than one question must include a page heading'
+  )
 })
 
 test('1.1.3- Missing a page type "What kind of page do you need"', async ({
@@ -80,5 +82,5 @@ test('1.1.3- Missing a page type "What kind of page do you need"', async ({
   // Add a new question page
   await formPage.addNewPageButton.click()
   await selectPageTypePage.clickSaveAndContinue()
-  // await selectQuestionType.checkErrorIsDisplayed()
+  await selectPageTypePage.checkErrorIsDisplayed()
 })

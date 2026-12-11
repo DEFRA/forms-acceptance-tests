@@ -69,6 +69,8 @@ test('should not redirect to GOV.UK feedback page when "Remove GOV.UK feedback p
 }: {
   page: Page
 }) => {
+  // Long test: near the 15 s default on a laptop, over it on the CI runner
+  test.slow()
   await createDraftWithTwoQuestions(page)
   await openUserFeedbackSettings(page)
 

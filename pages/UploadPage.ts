@@ -26,7 +26,9 @@ export class UploadPage {
       `element => element.style.setProperty('display', 'block')`
     )
     await this.fileInput.setInputFiles(filePath)
-    await this.page.getByText('1 file uploaded', { exact: true }).isVisible()
+    await expect(
+      this.page.getByText('1 file uploaded', { exact: true })
+    ).toBeVisible()
     await this.page.waitForTimeout(1000)
   }
 

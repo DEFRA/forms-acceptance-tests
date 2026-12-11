@@ -32,12 +32,8 @@ test('1.4.1 - should add an email address for form submissions', async ({
   await page.waitForLoadState('networkidle')
 
   // Verify the email was entered (e.g., appears on the page or in a summary)
-  expect(
-    (await formPage.successBannerEmailUpdatedIsDisplayed()).isVisible
-  ).toBeTruthy()
-  expect(
-    await page.getByText(submissionsEmail, { exact: true }).isVisible()
-  ).toBeTruthy()
+  await formPage.verifySuccessBannerEmailUpdated()
+  await expect(page.getByText(submissionsEmail, { exact: true })).toBeVisible()
 })
 
 test('1.4.2 - should update email address for form submissions', async ({
@@ -63,12 +59,8 @@ test('1.4.2 - should update email address for form submissions', async ({
   await page.waitForLoadState('networkidle')
 
   // Verify the email was entered (e.g., appears on the page or in a summary)
-  expect(
-    (await formPage.successBannerEmailUpdatedIsDisplayed()).isVisible
-  ).toBeTruthy()
-  expect(
-    await page.getByText(submissionsEmail, { exact: true }).isVisible()
-  ).toBeTruthy()
+  await formPage.verifySuccessBannerEmailUpdated()
+  await expect(page.getByText(submissionsEmail, { exact: true })).toBeVisible()
 
   await formPage.changeEmailAddressLink.click()
 

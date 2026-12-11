@@ -18,16 +18,8 @@ async function downloadAndParseJson(
   const downloadPath = await download.path()
   expect(downloadPath).toBeTruthy()
   const fileContents = fs.readFileSync(downloadPath, 'utf-8')
-  let json
-  try {
-    json = JSON.parse(fileContents)
-  } catch (e) {
-    // eslint-disable-next-line no-console
-    console.error('Error parsing JSON:', e)
-    // eslint-disable-next-line no-console
-    console.error('File contents:', fileContents)
-    test.fail()
-  }
+  // JSON.parse throws on invalid JSON, which fails the test
+  const json = JSON.parse(fileContents)
   expect(json).toBeTruthy()
   expect(typeof json).toBe('object')
   return json as Record<string, unknown>
@@ -36,16 +28,8 @@ async function downloadAndParseJson(
 // Helper to read and parse a local JSON file
 function readAndParseJsonFile(filePath: string) {
   const fileContents = fs.readFileSync(filePath, 'utf-8')
-  let json
-  try {
-    json = JSON.parse(fileContents)
-  } catch (e) {
-    // eslint-disable-next-line no-console
-    console.error('Error parsing JSON:', e)
-    // eslint-disable-next-line no-console
-    console.error('File contents:', fileContents)
-    test.fail()
-  }
+  // JSON.parse throws on invalid JSON, which fails the test
+  const json = JSON.parse(fileContents)
   expect(json).toBeTruthy()
   expect(typeof json).toBe('object')
   return json

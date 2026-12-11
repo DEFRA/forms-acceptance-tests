@@ -1,4 +1,4 @@
-import { Page, Locator, TestInfo } from '@playwright/test'
+import { Page, Locator, TestInfo, expect } from '@playwright/test'
 import { recordCreatedForm } from '~/tests/utils/reporting.js'
 
 export class FormPage {
@@ -167,10 +167,12 @@ export class FormPage {
     return this.page.getByRole('link', { name: 'Question or page heading' })
   }
 
-  async successBannerEmailUpdatedIsDisplayed() {
-    return this.page.locator(
-      'text=Email address for sending submitted forms has been updated'
-    )
+  async verifySuccessBannerEmailUpdated() {
+    await expect(
+      this.page.getByText(
+        'Email address for sending submitted forms has been updated'
+      )
+    ).toBeVisible()
   }
 
   async goTo() {
@@ -298,17 +300,12 @@ export class FormPage {
     await this.addAnotherQuestionButton.click()
   }
 
-  async checkErrorIsDisplayed() {
-    await this.errorBox.isVisible()
-    await this.errorBox.highlight()
-  }
-
-  async previewForm() {
-    throw new Error('Method not implemented.')
+  async checkErrorIsDisplayed(expectedMessage: string) {
+    await expect(this.errorBox).toContainText(expectedMessage)
   }
 
   async getErrorMessage(): Promise<string> {
-    await this.errorBox.isVisible()
+    await expect(this.errorBox).toBeVisible()
     return (await this.errorBox.textContent()) ?? ''
   }
 
@@ -316,7 +313,7 @@ export class FormPage {
     await this.changeTeamNameLink.click()
   }
 
-  async setPageHeading(_headingText: string) {
+  async enablePageHeading() {
     await this.pageHeadingAndGuidanceCheckbox.check()
     await this.saveChangesButton.click()
   }

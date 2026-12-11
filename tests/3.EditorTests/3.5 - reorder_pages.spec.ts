@@ -53,7 +53,7 @@ test.skip('should allow re-ordering of pages and display Save button', async ({
   await formPage.editDraft()
 
   // Step 2: Add a page heading so we can add more than one question
-  await formPage.setPageHeading(formName)
+  await formPage.enablePageHeading()
 
   // Step 3: Add 4 pages with mixture of component types
   await addPage(

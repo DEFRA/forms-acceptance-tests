@@ -31,6 +31,8 @@ test.describe('Accessibility - DAC audit regression coverage', () => {
     'condition and question editor pages keep semantic/focus integrity',
     { tag: ['@accessibility', '@dac-regression'] },
     async ({ app }, testInfo) => {
+      // Long test: near the 15 s default on a laptop, over it on the CI runner
+      test.slow()
       const { libraryPage } = app
       const { page } = libraryPage
 

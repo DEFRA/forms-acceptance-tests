@@ -67,7 +67,7 @@ export class SelectPageTypePage {
   }
 
   async checkErrorIsDisplayed() {
-    await this.errorHeading.isVisible()
+    await expect(this.errorHeading).toBeVisible()
     await expect(this.errorLink).toHaveText(['Select a page type'])
   }
 

@@ -86,6 +86,8 @@ test('should create a condition for Yes/No and apply it to page 2', async ({
 test('should not allow creating two conditions with the same name', async ({
   page
 }) => {
+  // Long test: near the 15 s default on a laptop, over it on the CI runner
+  test.slow()
   // Setup: Create a form and add a Yes/No question
   const formPage = new FormPage(page)
   const selectPageTypePage = new SelectPageTypePage(page)
