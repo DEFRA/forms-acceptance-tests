@@ -35,7 +35,7 @@ async function addPage(
   await formPage.clickBackToAddEditPages()
 }
 
-test.skip('should allow re-ordering of pages and display Save button', async ({
+test('should allow re-ordering of pages and display Save button', async ({
   page
 }) => {
   const formPage = new FormPage(page)
@@ -52,10 +52,7 @@ test.skip('should allow re-ordering of pages and display Save button', async ({
   await formPage.fillTeamDetails('Team A', 'test@test.gov.uk')
   await formPage.editDraft()
 
-  // Step 2: Add a page heading so we can add more than one question
-  await formPage.enablePageHeading()
-
-  // Step 3: Add 4 pages with mixture of component types
+  // Step 2: Add 4 pages with mixture of component types
   await addPage(
     formPage,
     selectPageTypePage,
@@ -100,23 +97,21 @@ test.skip('should allow re-ordering of pages and display Save button', async ({
     'fruit'
   )
 
-  // Step 4: Click re-order button
+  // Step 3: Click re-order button
   await pageOverview.clickReorderPages()
 
-  // Step 5: Check Save button is displayed
+  // Step 4: Check Save button is displayed
   const reorderPages = new ReOrderPages(page)
   await expect(reorderPages.saveChangesButton).toBeVisible()
 
-  // Step 6: Drag the last page to the first position
+  // Step 5: Drag the last page to the first position
   await reorderPages.dragPage(3, 0)
 
-  // Step 7: Save the changes
+  // Step 6: Save the changes
   await reorderPages.saveChanges()
 
-  // Step 8: Verify the new order
+  // Step 7: Verify the new order
   await pageOverview.verifySuccessBanner('Changes saved successfully')
   const pageTitles = await pageOverview.getPageTitles()
-  // eslint-disable-next-line no-console
-  console.log('Page titles:', pageTitles)
   expect(pageTitles[0]).toContain('What is your favourite fruit')
 })
