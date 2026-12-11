@@ -26,7 +26,8 @@ test('1.1.1 - should create a new form with short answer field', async ({
   await selectPageTypePage.verifyPageStructure()
   await selectPageTypePage.choosePageType('question')
   await formPage.addNewQuestionPage('What is your name?', 'Your name')
-  expect(formPage.successBannerIsDisplayed())
+  const successBanner = await formPage.successBannerIsDisplayed()
+  await expect(successBanner).toBeVisible()
 })
 
 test('1.1.2 - Missing page heading error when adding second question', async ({
