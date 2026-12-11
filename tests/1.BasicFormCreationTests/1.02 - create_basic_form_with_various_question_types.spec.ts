@@ -121,7 +121,8 @@ test('1.2.2 - should create a new form with long answer field', async ({
   )
 
   // Verify success banner
-  expect(await pageOverview.verifySuccessBanner('Changes saved successfully'))
+  await pageOverview.verifySuccessBanner('Changes saved successfully')
+  await pageOverview.verifyQuestionListed('Tell us about yourself')
 
   // check edit question preview panel - with JS off preview
 })
@@ -129,7 +130,8 @@ test('1.2.2 - should create a new form with long answer field', async ({
 test('1.2.3 - should create a new form with number field', async ({
   formPage,
   selectPageTypePage,
-  selectQuestionTypePage
+  selectQuestionTypePage,
+  pageOverview
 }) => {
   // Add a new page
   await formPage.addNewPageButton.click()
@@ -146,7 +148,8 @@ test('1.2.3 - should create a new form with number field', async ({
   await formPage.createWrittenAnswer('How old are you?', 'age')
 
   // Verify success banner
-  // expect(await pageOverview.verifySuccessBanner('Changes saved successfully'))
+  await pageOverview.verifySuccessBanner('Changes saved successfully')
+  await pageOverview.verifyQuestionListed('How old are you?')
 })
 
 test('1.2.4 - should create a new form with full date field', async ({
@@ -170,7 +173,8 @@ test('1.2.4 - should create a new form with full date field', async ({
   await formPage.createWrittenAnswer('Your date of birth', 'date of birth')
 
   // Verify success banner
-  expect(await pageOverview.verifySuccessBanner('Changes saved successfully'))
+  await pageOverview.verifySuccessBanner('Changes saved successfully')
+  await pageOverview.verifyQuestionListed('Your date of birth')
 })
 
 test('1.2.5 - should create a new form with Month Year field', async ({
@@ -194,7 +198,8 @@ test('1.2.5 - should create a new form with Month Year field', async ({
   await formPage.createWrittenAnswer('When did you enter UK', 'date of entry')
 
   // Verify success banner
-  expect(await pageOverview.verifySuccessBanner('Changes saved successfully'))
+  await pageOverview.verifySuccessBanner('Changes saved successfully')
+  await pageOverview.verifyQuestionListed('When did you enter UK')
 })
 
 test('1.2.6 - should create a new form with UK address field', async ({
@@ -218,7 +223,8 @@ test('1.2.6 - should create a new form with UK address field', async ({
   await formPage.createWrittenAnswer('Where do you live?', 'address')
 
   // Verify success banner
-  expect(await pageOverview.verifySuccessBanner('Changes saved successfully'))
+  await pageOverview.verifySuccessBanner('Changes saved successfully')
+  await pageOverview.verifyQuestionListed('Where do you live?')
 })
 
 test('1.2.7 - should create a new form with Phone number field', async ({
@@ -244,7 +250,10 @@ test('1.2.7 - should create a new form with Phone number field', async ({
   )
 
   // Verify success banner
-  expect(await pageOverview.verifySuccessBanner('Changes saved successfully'))
+  await pageOverview.verifySuccessBanner('Changes saved successfully')
+  await pageOverview.verifyQuestionListed(
+    'What is your contact telephone number'
+  )
 })
 
 test('1.2.8 - should create a new form with File Upload field', async ({
@@ -270,7 +279,8 @@ test('1.2.8 - should create a new form with File Upload field', async ({
   )
 
   // Verify success banner
-  expect(await pageOverview.verifySuccessBanner('Changes saved successfully'))
+  await pageOverview.verifySuccessBanner('Changes saved successfully')
+  await pageOverview.verifyQuestionListed('Proof of address')
 })
 
 test('1.2.9 - should create a new form with Email field', async ({
@@ -293,7 +303,8 @@ test('1.2.9 - should create a new form with Email field', async ({
   await formPage.createWrittenAnswer('What is your email address?', 'email')
 
   // Verify success banner
-  expect(await pageOverview.verifySuccessBanner('Changes saved successfully'))
+  await pageOverview.verifySuccessBanner('Changes saved successfully')
+  await pageOverview.verifyQuestionListed('What is your email address?')
 })
 
 test('1.2.10 - should create a new form with a payment field', async ({
@@ -324,7 +335,7 @@ test('1.2.10 - should create a new form with a payment field', async ({
   await formPage.saveAndContinueButton.click()
 
   // Verify success banner
-  expect(await pageOverview.verifySuccessBanner('Changes saved successfully'))
+  await pageOverview.verifySuccessBanner('Changes saved successfully')
 })
 
 test('1.2.11 - should create a new form with Yes/No field', async ({
@@ -348,7 +359,8 @@ test('1.2.11 - should create a new form with Yes/No field', async ({
   await formPage.createWrittenAnswer('Are you over 18?', 'over 18')
 
   // Verify success banner
-  expect(await pageOverview.verifySuccessBanner('Changes saved successfully'))
+  await pageOverview.verifySuccessBanner('Changes saved successfully')
+  await pageOverview.verifyQuestionListed('Are you over 18?')
 })
 
 test('1.2.12 - should create a new form with Checkbox field', async ({

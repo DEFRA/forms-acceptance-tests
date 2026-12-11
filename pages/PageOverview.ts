@@ -83,7 +83,7 @@ export class PageOverview {
   }
 
   async successBannerIsDisplayed() {
-    return this.page.locator('text=Changes saved successfully')
+    await expect(this.successBanner).toBeVisible()
   }
 
   async clickChangeLinkForQuestionByName(questionName: string) {
@@ -107,6 +107,15 @@ export class PageOverview {
 
   async verifyPageHeading(expectedHeading: string) {
     await expect(this.pageHeading).toHaveText(expectedHeading)
+  }
+
+  /** Checks the page overview lists a question, which shows it was saved */
+  async verifyQuestionListed(questionText: string) {
+    await expect(
+      this.page
+        .locator('dd.govuk-summary-list__value')
+        .getByText(questionText, { exact: true })
+    ).toBeVisible()
   }
 
   async verifySuccessBanner(expectedMessage: string) {

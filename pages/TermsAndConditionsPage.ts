@@ -44,7 +44,7 @@ export class TermsAndConditionsPage {
   }
 
   async getErrorMessage(): Promise<string> {
-    await this.errorBox.isVisible()
+    await expect(this.errorBox).toBeVisible()
     return (await this.errorBox.textContent()) ?? ''
   }
 }
