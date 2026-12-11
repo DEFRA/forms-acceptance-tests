@@ -9,10 +9,6 @@
 export const DESIGNER_BASE_URL =
   process.env.BASE_URL ?? 'http://localhost:3000/'
 
-/** Forms runner base URL */
-export const RUNNER_BASE_URL =
-  process.env.RUNNER_HOST_URL ?? 'http://localhost:3009'
-
 /** Designer page paths for accessibility testing */
 export const DESIGNER_PAGES = [
   { path: '', description: 'Home' },
@@ -109,12 +105,3 @@ export const formPaths = (slug) => ({
   editPrivacyNotice: `library/${slug}/edit/privacy-notice`,
   makeDraftLive: `library/${slug}/make-draft-live`
 })
-
-/** Common runner form paths – extend as needed */
-export const RUNNER_PATHS = {
-  /** * @param {string} formSlug
-   * @param {string} pageSlug
-   * @returns {string} */
-  previewDraftForm: (formSlug, pageSlug) =>
-    `/form/preview/draft/${formSlug}/${pageSlug}`
-}
