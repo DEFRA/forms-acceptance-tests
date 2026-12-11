@@ -67,6 +67,8 @@ test('1.2.1 - should create a new form with short answer field', async ({
   selectPageTypePage,
   editQuestionPage
 }) => {
+  // Long test: near the 15 s default on a laptop, over it on the CI runner
+  test.slow()
   // Add a new page
   await formPage.addNewPageButton.click()
   // Select Question Page type
@@ -370,6 +372,8 @@ test('1.2.12 - should create a new form with Checkbox field', async ({
   selectQuestionTypePage,
   editQuestionPage
 }) => {
+  // Long test: near the 15 s default on a laptop, over it on the CI runner
+  test.slow()
   // Add a new page
   await formPage.addNewPageButton.click()
 
@@ -406,6 +410,8 @@ test('1.2.13 - should create a new form with Select field', async ({
   selectQuestionTypePage,
   editQuestionPage
 }) => {
+  // Long test: near the 15 s default on a laptop, over it on the CI runner
+  test.slow()
   // Add a new page
   await formPage.addNewPageButton.click()
 
@@ -474,6 +480,8 @@ test('1.2.15 - should create a new form with guidance page', async ({
   editQuestionPage,
   guidancePage
 }) => {
+  // Long test: near the 15 s default on a laptop, over it on the CI runner
+  test.slow()
   // Add a new page
   await formPage.addNewPageButton.click()
 

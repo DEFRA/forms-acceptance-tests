@@ -5,6 +5,8 @@ import {
 } from '~/tests/3.EditorTests/utils.js'
 
 test('should assign pages to Section One and Section Two', async ({ page }) => {
+  // Long test: near the 15 s default on a laptop, over it on the CI runner
+  test.slow()
   const { formPage, selectPageTypePage, selectQuestionTypePage } =
     await createDraftFormWithDefaults(page, 'Sections assignment form')
 
@@ -95,6 +97,8 @@ test('should assign pages to Section One and Section Two', async ({ page }) => {
 test('should reassign a question from Section One to Section Two', async ({
   page
 }) => {
+  // Long test: near the 15 s default on a laptop, over it on the CI runner
+  test.slow()
   const { formPage, selectPageTypePage, selectQuestionTypePage } =
     await createDraftFormWithDefaults(page, 'Sections reassign form')
 
@@ -204,6 +208,8 @@ test('should reassign a question from Section One to Section Two', async ({
 })
 
 test('should be able to reorder sections', async ({ page }) => {
+  // Long test: near the 15 s default on a laptop, over it on the CI runner
+  test.slow()
   const { formPage, selectPageTypePage, selectQuestionTypePage } =
     await createDraftFormWithDefaults(page, 'Sections reorder form')
 
