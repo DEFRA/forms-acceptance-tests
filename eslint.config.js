@@ -1,6 +1,5 @@
 import neostandard from 'neostandard'
 import importX from 'eslint-plugin-import-x'
-import wdioPlugin from 'eslint-plugin-wdio'
 import prettierPlugin from 'eslint-plugin-prettier'
 import prettierConfig from 'eslint-config-prettier'
 import tsParser from '@typescript-eslint/parser'
@@ -19,7 +18,6 @@ export default [
     ]
   },
   ...neostandard({ noStyle: true }),
-  wdioPlugin.configs['flat/recommended'],
   {
     plugins: { 'import-x': importX },
     rules: {
@@ -36,11 +34,7 @@ export default [
     languageOptions: {
       ecmaVersion: 'latest',
       globals: {
-        ...globals.node,
-        ...globals.jest,
-        ...globals.mocha,
-        before: 'readonly',
-        after: 'readonly'
+        ...globals.node
       }
     },
     rules: {
@@ -56,6 +50,9 @@ export default [
     },
     rules: {
       ...tsPlugin.configs.recommended.rules,
+      // TypeScript reports undefined names itself, and knows the DOM types
+      // used inside page.evaluate(), so no-undef only adds false errors
+      'no-undef': 'off',
       '@typescript-eslint/no-unused-vars': [
         'error',
         { argsIgnorePattern: '^_', varsIgnorePattern: '^_' }
