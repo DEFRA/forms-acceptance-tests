@@ -1,6 +1,6 @@
 # forms-acceptance-tests
 
-The template to create a service that runs WDIO tests against an environment.
+Playwright acceptance tests for the forms designer, runner and related services.
 
 - [forms-acceptance-tests](#forms-acceptance-tests)
   - [Local Development](#local-development)
