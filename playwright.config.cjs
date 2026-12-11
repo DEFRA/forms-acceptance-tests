@@ -7,6 +7,8 @@ import { defineConfig, devices } from '@playwright/test'
 const storageState = `playwright/.auth/user-${process.env.TEST_PARALLEL_INDEX ?? 0}.json`
 
 const FORM_HISTORY_TEST = /3\.7 - form_history\.spec\.ts/
+// The accessibility project runs these, so Google Chrome skips them
+const ACCESSIBILITY_TESTS = /2\.Accessibility\//
 
 export default defineConfig({
   globalSetup: require.resolve('./global-setup'),
@@ -24,7 +26,7 @@ export default defineConfig({
     {
       name: 'Google Chrome',
       testDir: 'tests/',
-      testIgnore: FORM_HISTORY_TEST,
+      testIgnore: [FORM_HISTORY_TEST, ACCESSIBILITY_TESTS],
 
       use: {
         ...devices['Desktop Chrome'],
