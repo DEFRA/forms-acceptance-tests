@@ -6,6 +6,14 @@ import prettierConfig from 'eslint-config-prettier'
 import tsParser from '@typescript-eslint/parser'
 import tsPlugin from '@typescript-eslint/eslint-plugin'
 import globals from 'globals'
+import playwright from 'eslint-plugin-playwright'
+
+// Playwright's recommended rules, all as warnings for now. Raise a rule to an
+// error once the suite has no warnings for it
+const playwrightRecommended = playwright.configs['flat/recommended']
+const playwrightWarnings = Object.fromEntries(
+  Object.keys(playwrightRecommended.rules).map((rule) => [rule, 'warn'])
+)
 
 export default [
   {
@@ -59,6 +67,29 @@ export default [
       '@typescript-eslint/no-unused-vars': [
         'error',
         { argsIgnorePattern: '^_', varsIgnorePattern: '^_' }
+      ]
+    }
+  },
+  {
+    ...playwrightRecommended,
+    files: ['tests/**/*.ts', 'pages/**/*.ts', '*.ts'],
+    rules: {
+      ...playwrightWarnings,
+      // Helpers named like these assert, so a test that calls one has a check
+      'playwright/expect-expect': [
+        'warn',
+        {
+          assertFunctionPatterns: [
+            '^verify',
+            '^assert',
+            '^check',
+            'AndExpect',
+            '^expect[A-Z]',
+            '^runAccessibilityCheck$',
+            '^addPaymentQuestion$',
+            '^downloadFileFromDesigner$'
+          ]
+        }
       ]
     }
   },

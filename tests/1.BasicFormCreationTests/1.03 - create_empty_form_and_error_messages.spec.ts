@@ -71,10 +71,6 @@ test('1.3.3 - should display error for missing email address', async ({
   {
     email: 'test@',
     expected: 'Enter a shared team email address in the correct format'
-  },
-  {
-    email: '',
-    expected: 'Enter a shared team email address in the correct format'
   }
 ].forEach(({ email, expected }) => {
   test.describe(() => {
@@ -98,8 +94,9 @@ test('1.3.3 - should display error for missing email address', async ({
       page
     }) => {
       const formPage = new FormPage(page)
-      // await expect(page.getByRole('heading')).toHaveText(expected)
-      await formPage.fillTeamDetails('Team A', 'invalid-email')
+      await formPage.fillTeamDetails('Team A', email)
+
+      await formPage.checkErrorIsDisplayed(expected)
     })
   })
 })
