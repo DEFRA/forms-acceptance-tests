@@ -1,14 +1,18 @@
-import { test, expect } from '@playwright/test'
-import {
-  addWrittenQuestionPage,
-  createDraftFormWithDefaults
-} from '~/tests/3.EditorTests/utils.js'
+import { test, expect } from '~/tests/fixtures.js'
+import { addWrittenQuestionPage } from '~/tests/3.EditorTests/utils.js'
 
-test('should assign pages to Section One and Section Two', async ({ page }) => {
+test.use({ formNamePrefix: 'Sections test form' })
+
+test('should assign pages to Section One and Section Two', async ({
+  page,
+  draftForm,
+  formPage,
+  selectPageTypePage,
+  selectQuestionTypePage
+}) => {
   // Long test: near the 15 s default on a laptop, over it on the CI runner
   test.slow()
-  const { formPage, selectPageTypePage, selectQuestionTypePage } =
-    await createDraftFormWithDefaults(page, 'Sections assignment form')
+  await expect(page).toHaveURL(draftForm.pagesUrl)
 
   await addWrittenQuestionPage(
     formPage,
@@ -95,12 +99,15 @@ test('should assign pages to Section One and Section Two', async ({ page }) => {
 })
 
 test('should reassign a question from Section One to Section Two', async ({
-  page
+  page,
+  draftForm,
+  formPage,
+  selectPageTypePage,
+  selectQuestionTypePage
 }) => {
   // Long test: near the 15 s default on a laptop, over it on the CI runner
   test.slow()
-  const { formPage, selectPageTypePage, selectQuestionTypePage } =
-    await createDraftFormWithDefaults(page, 'Sections reassign form')
+  await expect(page).toHaveURL(draftForm.pagesUrl)
 
   await addWrittenQuestionPage(
     formPage,
@@ -207,11 +214,16 @@ test('should reassign a question from Section One to Section Two', async ({
   await expect(previewPanel).toContainText('Q3 desc')
 })
 
-test('should be able to reorder sections', async ({ page }) => {
+test('should be able to reorder sections', async ({
+  page,
+  draftForm,
+  formPage,
+  selectPageTypePage,
+  selectQuestionTypePage
+}) => {
   // Long test: near the 15 s default on a laptop, over it on the CI runner
   test.slow()
-  const { formPage, selectPageTypePage, selectQuestionTypePage } =
-    await createDraftFormWithDefaults(page, 'Sections reorder form')
+  await expect(page).toHaveURL(draftForm.pagesUrl)
 
   await addWrittenQuestionPage(
     formPage,
