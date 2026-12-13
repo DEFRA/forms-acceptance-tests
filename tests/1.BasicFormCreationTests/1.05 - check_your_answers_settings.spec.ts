@@ -1,5 +1,8 @@
-import { FormPage } from '~/pages/FormPage.js'
-import { expect, test, Page } from '@playwright/test'
+import type { Page } from '@playwright/test'
+import { expect, test } from '~/tests/fixtures.js'
+import type { FormPage } from '~/pages/FormPage.js'
+
+test.use({ formNamePrefix: 'Automated test - Playwright form - Summary page' })
 
 /**
  * Tests the following:
@@ -9,21 +12,11 @@ import { expect, test, Page } from '@playwright/test'
  * - The check your answers overview is updated accordingly.
  */
 test('1.5.1 - ensure the confirmation email checkbox exists and works as expected', async ({
-  page
+  page,
+  draftForm,
+  formPage
 }) => {
-  // Create a form
-  const formPage = new FormPage(page)
-  await formPage.goTo()
-  const formName = `Automated test - Playwright form ${Math.random().toString().substring(0, 10)} - Summary page`
-  await formPage.enterFormName(formName)
-  await formPage.selectRadioOption('Environment Agency')
-  await formPage.fillTeamDetails('Team A', 'test@test.gov.uk')
-
-  // Edit draft
-  await formPage.editDraft()
-
-  // Wait for navigation to the editor pages
-  await page.waitForURL(/\/editor-v2\//)
+  await expect(page).toHaveURL(draftForm.pagesUrl)
   await page.waitForLoadState('networkidle')
 
   // Check the summary page controller
@@ -80,21 +73,11 @@ test('1.5.1 - ensure the confirmation email checkbox exists and works as expecte
  * - The check your answers overview is updated accordingly.
  */
 test('1.5.2 - ensure the reference checkbox exists and works as expected', async ({
-  page
+  page,
+  draftForm,
+  formPage
 }) => {
-  // Create a form
-  const formPage = new FormPage(page)
-  await formPage.goTo()
-  const formName = `Automated test - Playwright form ${Math.random().toString().substring(0, 10)} - Summary page`
-  await formPage.enterFormName(formName)
-  await formPage.selectRadioOption('Environment Agency')
-  await formPage.fillTeamDetails('Team A', 'test@test.gov.uk')
-
-  // Edit draft
-  await formPage.editDraft()
-
-  // Wait for navigation to the editor pages
-  await page.waitForURL(/\/editor-v2\//)
+  await expect(page).toHaveURL(draftForm.pagesUrl)
   await page.waitForLoadState('networkidle')
 
   // Edit the 'check your answers' page

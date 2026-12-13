@@ -1,9 +1,7 @@
-import { test as baseTest, expect, type Page } from '@playwright/test'
-import { FormPage } from '~/pages/FormPage.js'
-import { SelectPageTypePage } from '~/pages/SelectPageTypePage.js'
-import { SelectQuestionTypePage } from '~/pages/SelectQuestionTypePage.js'
-import { PageOverview } from '~/pages/PageOverview.js'
-import { EditQuestionPage } from '~/pages/EditQuestionPage.js'
+import type { Page } from '@playwright/test'
+import { test, expect } from '~/tests/fixtures.js'
+import type { PageOverview } from '~/pages/PageOverview.js'
+import type { EditQuestionPage } from '~/pages/EditQuestionPage.js'
 import { getPreviewUrl } from '~/tests/utils/preview.js'
 
 /**
@@ -11,58 +9,22 @@ import { getPreviewUrl } from '~/tests/utils/preview.js'
  * settings of a checkboxes question.
  */
 
-type MyFixtures = {
-  formPage: FormPage
-  selectPageTypePage: SelectPageTypePage
-  selectQuestionTypePage: SelectQuestionTypePage
-  pageOverview: PageOverview
-  editQuestionPage: EditQuestionPage
-}
-
 type CheckCounts = { min?: string; max?: string; exact?: string }
 
 const QUESTION = 'Which animals do you keep?'
 const ITEMS = ['Cattle', 'Sheep', 'Pigs', 'Goats']
 
-const test = baseTest.extend<MyFixtures>({
-  formPage: async ({ page }, use) => {
-    const formPage = new FormPage(page)
-    await formPage.goTo()
-    const formName =
-      'Automated test - Playwright form ' +
-      Math.random().toString().substring(0, 10)
-    await formPage.enterFormName(formName)
-    await formPage.selectRadioOption('Environment Agency')
-    await formPage.fillTeamDetails('Team A', 'test@test.gov.uk')
-    await formPage.editDraft()
-    await use(formPage)
-  },
-
-  selectPageTypePage: async ({ page }, use) => {
-    await use(new SelectPageTypePage(page))
-  },
-
-  selectQuestionTypePage: async ({ page }, use) => {
-    await use(new SelectQuestionTypePage(page))
-  },
-
-  pageOverview: async ({ page }, use) => {
-    await use(new PageOverview(page))
-  },
-
-  editQuestionPage: async ({ page }, use) => {
-    await use(new EditQuestionPage(page))
-  }
-})
-
 test.beforeEach(
   async ({
+    draftForm,
+    page,
     formPage,
     selectPageTypePage,
     selectQuestionTypePage,
     pageOverview,
     editQuestionPage
   }) => {
+    await expect(page).toHaveURL(draftForm.pagesUrl)
     await formPage.addNewPageButton.click()
     await selectPageTypePage.choosePageType('question')
     await selectQuestionTypePage.selectQuestionType('list')

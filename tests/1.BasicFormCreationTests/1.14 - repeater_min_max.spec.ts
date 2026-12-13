@@ -1,8 +1,5 @@
-import { test as baseTest, expect, type Page } from '@playwright/test'
-import { FormPage } from '~/pages/FormPage.js'
-import { SelectPageTypePage } from '~/pages/SelectPageTypePage.js'
-import { SelectQuestionTypePage } from '~/pages/SelectQuestionTypePage.js'
-import { PageOverview } from '~/pages/PageOverview.js'
+import type { Page } from '@playwright/test'
+import { test, expect } from '~/tests/fixtures.js'
 import { getPreviewUrl } from '~/tests/utils/preview.js'
 
 /**
@@ -11,45 +8,18 @@ import { getPreviewUrl } from '~/tests/utils/preview.js'
  * repeaters, so "Min" = "Max" is how a form asks for an exact number.
  */
 
-type MyFixtures = {
-  formPage: FormPage
-  selectPageTypePage: SelectPageTypePage
-  selectQuestionTypePage: SelectQuestionTypePage
-  pageOverview: PageOverview
-}
-
 const QUESTION = 'What is the name of the cow?'
 const SET_NAME = 'Cow'
 
-const test = baseTest.extend<MyFixtures>({
-  formPage: async ({ page }, use) => {
-    const formPage = new FormPage(page)
-    await formPage.goTo()
-    const formName =
-      'Automated test - Playwright form ' +
-      Math.random().toString().substring(0, 10)
-    await formPage.enterFormName(formName)
-    await formPage.selectRadioOption('Environment Agency')
-    await formPage.fillTeamDetails('Team A', 'test@test.gov.uk')
-    await formPage.editDraft()
-    await use(formPage)
-  },
-
-  selectPageTypePage: async ({ page }, use) => {
-    await use(new SelectPageTypePage(page))
-  },
-
-  selectQuestionTypePage: async ({ page }, use) => {
-    await use(new SelectQuestionTypePage(page))
-  },
-
-  pageOverview: async ({ page }, use) => {
-    await use(new PageOverview(page))
-  }
-})
-
 test.beforeEach(
-  async ({ formPage, selectPageTypePage, selectQuestionTypePage }) => {
+  async ({
+    draftForm,
+    page,
+    formPage,
+    selectPageTypePage,
+    selectQuestionTypePage
+  }) => {
+    await expect(page).toHaveURL(draftForm.pagesUrl)
     await formPage.addNewPageButton.click()
     await selectPageTypePage.choosePageType('question')
     await selectQuestionTypePage.selectQuestionType('writtenAnswer')

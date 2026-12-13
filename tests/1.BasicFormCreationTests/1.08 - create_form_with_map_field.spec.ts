@@ -1,11 +1,7 @@
-import { test as baseTest, expect, type Page } from '@playwright/test'
+import type { Page } from '@playwright/test'
+import { test, expect } from '~/tests/fixtures.js'
 
-import { EditQuestionPage } from '~/pages/EditQuestionPage.js'
-import { FormPage } from '~/pages/FormPage.js'
-import { PageOverview } from '~/pages/PageOverview.js'
 import { PrivacyNoticePage } from '~/pages/PrivacyNoticePage.js'
-import { SelectPageTypePage } from '~/pages/SelectPageTypePage.js'
-import { SelectQuestionTypePage } from '~/pages/SelectQuestionTypePage.js'
 import { TermsAndConditionsPage } from '~/pages/TermsAndConditionsPage.js'
 
 const supportEmailAddress = 'support@example.gov.uk'
@@ -67,14 +63,6 @@ const seededGeospatialFeatures = [
 const seededLocationDescriptions = seededGeospatialFeatures.map(
   (feature) => feature.properties.description
 )
-
-type MyFixtures = {
-  formPage: FormPage
-  selectPageTypePage: SelectPageTypePage
-  selectQuestionTypePage: SelectQuestionTypePage
-  pageOverview: PageOverview
-  editQuestionPage: EditQuestionPage
-}
 
 async function ensureMapButton(page: Page, buttonId: string) {
   await expect(page.locator(`#${buttonId}`).first()).toBeVisible()
@@ -220,37 +208,11 @@ async function startFormIfRequired(page: Page) {
   }
 }
 
-const test = baseTest.extend<MyFixtures>({
-  formPage: async ({ page }, use, testInfo) => {
-    const formPage = new FormPage(page)
-    await formPage.goTo()
-    const formName =
-      'Automated test - Playwright map form ' +
-      Math.random().toString().substring(0, 10)
+test.use({ formNamePrefix: 'Automated test - Playwright map form' })
 
-    await formPage.enterFormName(formName, testInfo)
-    await formPage.selectRadioOption('Environment Agency')
-    await formPage.fillTeamDetails('Team A', 'test@test.gov.uk')
-    await formPage.editDraft()
-
-    await use(formPage)
-  },
-
-  selectPageTypePage: async ({ page }, use) => {
-    await use(new SelectPageTypePage(page))
-  },
-
-  selectQuestionTypePage: async ({ page }, use) => {
-    await use(new SelectQuestionTypePage(page))
-  },
-
-  pageOverview: async ({ page }, use) => {
-    await use(new PageOverview(page))
-  },
-
-  editQuestionPage: async ({ page }, use) => {
-    await use(new EditQuestionPage(page))
-  }
+// Every test starts on a new draft form
+test.beforeEach(async ({ page, draftForm }) => {
+  await expect(page).toHaveURL(draftForm.pagesUrl)
 })
 
 test('1.8 - should create a new form with an area or points on a map question', async ({
