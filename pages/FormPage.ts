@@ -40,7 +40,6 @@ export class FormPage {
   readonly changeSubmissionGuidance: Locator
   readonly backToAddEditPages: Locator
   readonly changeTeamNameLink: Locator
-  readonly pageHeadingAndGuidanceCheckbox: Locator
   readonly checkYourAnswersLink: Locator
   readonly confirmationEmailsLink: Locator
   readonly referenceNumberLink: Locator
@@ -142,9 +141,6 @@ export class FormPage {
       name: 'Change   team name'
     })
 
-    this.pageHeadingAndGuidanceCheckbox = page.getByRole('checkbox', {
-      name: 'Add a page heading'
-    })
     this.checkYourAnswersLink = page.locator(
       'a[href$="/check-answers-settings"]'
     )
@@ -311,10 +307,5 @@ export class FormPage {
 
   async clickChangeTeamNameLink() {
     await this.changeTeamNameLink.click()
-  }
-
-  async enablePageHeading() {
-    await this.pageHeadingAndGuidanceCheckbox.check()
-    await this.saveChangesButton.click()
   }
 }

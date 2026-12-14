@@ -23,8 +23,8 @@ export class AddEditPagesPage {
     this.manageConditionsButton = page.getByRole('button', {
       name: 'Manage conditions'
     })
-    this.uploadFormButton = page.getByRole('button', { name: 'Upload a form' })
-    this.downloadFormButton = page.getByRole('button', {
+    this.uploadFormButton = page.getByRole('link', { name: 'Upload a form' })
+    this.downloadFormButton = page.getByRole('link', {
       name: 'Download this form'
     })
     this.summaryCardTitle = page.getByRole('heading', {
@@ -50,11 +50,17 @@ export class AddEditPagesPage {
     await this.manageConditionsButton.click()
   }
 
+  async openTools() {
+    await this.page.getByRole('button', { name: 'Tools' }).click()
+  }
+
   async clickUploadForm() {
+    await this.openTools()
     await this.uploadFormButton.click()
   }
 
   async clickDownloadForm() {
+    await this.openTools()
     await this.downloadFormButton.click()
   }
 

@@ -35,7 +35,7 @@ function readAndParseJsonFile(filePath: string) {
   return json
 }
 
-test.skip('3.2.1 - Download form as JSON (both ways)', async ({ page }) => {
+test('3.2.1 - Download form as JSON (both ways)', async ({ page }) => {
   // Create a form
   const formPage = new FormPage(page)
   const addEditPagesPage = new AddEditPagesPage(page)
@@ -69,7 +69,7 @@ test.skip('3.2.1 - Download form as JSON (both ways)', async ({ page }) => {
   expect(json2).toEqual(json1)
 })
 
-test.skip('3.2.2 - Upload a form JSON file and verify', async ({ page }) => {
+test('3.2.2 - Upload a form JSON file and verify', async ({ page }) => {
   // Create a form
   const formPage = new FormPage(page)
   const addEditPagesPage = new AddEditPagesPage(page)
@@ -107,8 +107,9 @@ test.skip('3.2.2 - Upload a form JSON file and verify', async ({ page }) => {
   // Read the original JSON file
   const originalJson = readAndParseJsonFile(filePath)
 
-  // Assert both JSONs are deeply equal
   const { name: _name1, ...restDownloaded } = downloadedJson
   const { name: _name2, ...restOriginal } = originalJson
-  expect(restDownloaded).toEqual(restOriginal)
+  // The designer adds a version stamp and section ids on upload, so check
+  // that everything uploaded comes back, and allow the extra fields
+  expect(restDownloaded).toMatchObject(restOriginal)
 })

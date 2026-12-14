@@ -27,6 +27,12 @@ test('should be logged in and on the library page', async ({ page }) => {
       name: new RegExp(String.raw`${currentUser().displayName}`)
     })
   ).toBeVisible()
+
+  // Check the link only: following it would end the session this worker's
+  // other tests share
+  const signOutLink = page.getByRole('link', { name: 'Sign out', exact: true })
+  await expect(signOutLink).toBeVisible()
+  await expect(signOutLink).toHaveAttribute('href', '/auth/sign-out')
 })
 
 test('should create a form and then find it using the search', async ({
