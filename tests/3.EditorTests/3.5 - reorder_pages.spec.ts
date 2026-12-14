@@ -104,8 +104,13 @@ test('should allow re-ordering of pages and display Save button', async ({
   const reorderPages = new ReOrderPages(page)
   await expect(reorderPages.saveChangesButton).toBeVisible()
 
-  // Step 5: Drag the last page to the first position
-  await reorderPages.dragPage(3, 0)
+  // Step 5: Move the last page to the first position
+  for (let i = 0; i < 3; i++) {
+    await reorderPages.movePageUp('What is your favourite fruit')
+  }
+  await expect(reorderPages.reorderableItems.first()).toContainText(
+    'What is your favourite fruit'
+  )
 
   // Step 6: Save the changes
   await reorderPages.saveChanges()

@@ -28,24 +28,16 @@ export class ReOrderPages {
       .allTextContents()
   }
 
+  /**
+   * Moves a page up one place with its Up button. The button only shows once
+   * the reorder script has started, so a click is never lost the way an early
+   * drag can be.
+   */
   async movePageUp(pageTitle: string) {
-    const item = this.page
-      .locator('.govuk-summary-card__title.page-title', { hasText: pageTitle })
-      .first()
-      .locator('..')
-      .locator('..')
-      .locator('..')
-    await item.getByRole('button', { name: /Up/ }).first().click()
-  }
-
-  async movePageDown(pageTitle: string) {
-    const item = this.page
-      .locator('.govuk-summary-card__title.page-title', { hasText: pageTitle })
-      .first()
-      .locator('..')
-      .locator('..')
-      .locator('..')
-    await item.getByRole('button', { name: /Down/ }).first().click()
+    await this.reorderableItems
+      .filter({ hasText: pageTitle })
+      .locator('.js-reorderable-list-up')
+      .click()
   }
 
   async saveChanges() {
@@ -59,11 +51,5 @@ export class ReOrderPages {
     await expect(this.saveChangesButton).toBeVisible()
     await expect(this.reorderableList).toBeVisible()
     await expect(this.reorderableItems.first()).toBeVisible()
-  }
-
-  async dragPage(fromIndex: number, toIndex: number) {
-    const from = this.reorderableItems.nth(fromIndex)
-    const to = this.reorderableItems.nth(toIndex)
-    await from.dragTo(to)
   }
 }
