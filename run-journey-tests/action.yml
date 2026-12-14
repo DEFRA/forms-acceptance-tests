@@ -89,6 +89,9 @@ runs:
         MOCK_OIDC_TOKEN_URL=http://localhost:5556/connect/token
         DESIGNER_BASE_URL=http://localhost:3000
         SUBMISSION_API_BASE_URL=http://localhost:3002
+        RUNNER_BASE_URL=http://localhost:3009
+        IDENTITY_API_BASE_URL=http://localhost:3010
+        OTP_TEST_READ_SECRET=local-test-read-secret
         EOF
 
         echo "Generated forms-acceptance-tests/.env for local journey tests"
