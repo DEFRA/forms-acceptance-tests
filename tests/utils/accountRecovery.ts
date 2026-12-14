@@ -1,14 +1,17 @@
-import type { Page } from '@playwright/test'
+import { expect, type Page } from '@playwright/test'
 
 import { CantAccessEmailPage } from '~/pages/identity/CantAccessEmailPage.js'
 import { CheckNewEmailPage } from '~/pages/identity/CheckNewEmailPage.js'
 import { CheckYourPhonePage } from '~/pages/identity/CheckYourPhonePage.js'
 import { CodeExpiredPage } from '~/pages/identity/CodeExpiredPage.js'
 import { EmailChangedPage } from '~/pages/identity/EmailChangedPage.js'
+import { GetSecurityCodePage } from '~/pages/identity/GetSecurityCodePage.js'
 import type { Language } from '~/pages/identity/IdentityText.js'
 import { NewEmailPage } from '~/pages/identity/NewEmailPage.js'
+import { NoMatchPage } from '~/pages/identity/NoMatchPage.js'
+import type { SecurityCodePage } from '~/pages/identity/SecurityCodePage.js'
 import { RunnerPage } from '~/pages/runner/RunnerPage.js'
-import { startSignIn } from '~/tests/utils/citizenSignIn.js'
+import { signInUid, startSignIn } from '~/tests/utils/citizenSignIn.js'
 import {
   OTP_PURPOSE,
   getTestOtp,
@@ -66,6 +69,83 @@ export class RecoveryJourney {
     return checkPhonePage
   }
 
+  /**
+   * Enters an email address and mobile number that do not belong to the
+   * same sign-in
+   */
+  async enterDetailsWithoutMatch(
+    email: string,
+    phoneNumber: string
+  ): Promise<NoMatchPage> {
+    await new CantAccessEmailPage(this.page, this.language).enterDetails(
+      email,
+      phoneNumber
+    )
+
+    const noMatchPage = new NoMatchPage(this.page, this.language)
+    await noMatchPage.expectToBeShown()
+    return noMatchPage
+  }
+
+  /**
+   * Opens a page of this sign-in by its address, as a user could from their
+   * browser history
+   * @param path - the page's path after /interaction/{uid}/
+   */
+  async open(path: string) {
+    const { origin } = new URL(this.page.url())
+    await this.page.goto(
+      `${origin}/interaction/${signInUid(this.page)}/${path}`
+    )
+  }
+
+  /**
+   * Asks for a new code by text message from "Check your phone", and leaves
+   * the browser on the page that follows: "Check your phone" again, or the
+   * locked out page
+   */
+  async requestNewPhoneCode() {
+    await new CheckYourPhonePage(this.page, this.language).openGetSecurityCode()
+
+    const getSecurityCodePage = new GetSecurityCodePage(
+      this.page,
+      this.language
+    )
+    await getSecurityCodePage.expectToBeShown()
+    await getSecurityCodePage.getSecurityCodeButton.click()
+  }
+
+  /** Asks for a new code by text message, and checks it has been sent */
+  async resendPhoneCode(): Promise<CheckYourPhonePage> {
+    await this.requestNewPhoneCode()
+    return this.expectCodeSent(new CheckYourPhonePage(this.page, this.language))
+  }
+
+  /**
+   * Asks for a new code by email from "Check your email", and leaves the
+   * browser on the page that follows: "Check your email" again, or the
+   * locked out page
+   */
+  async requestNewEmailCode() {
+    const checkNewEmailPage = new CheckNewEmailPage(this.page, this.language)
+    await checkNewEmailPage.problemsWithCode.click()
+    await checkNewEmailPage.sendCodeAgainButton.click()
+  }
+
+  /** Asks for a new code by email, and checks it has been sent */
+  async resendEmailCode(): Promise<CheckNewEmailPage> {
+    await this.requestNewEmailCode()
+    return this.expectCodeSent(new CheckNewEmailPage(this.page, this.language))
+  }
+
+  private async expectCodeSent<T extends SecurityCodePage>(
+    codePage: T
+  ): Promise<T> {
+    await codePage.expectToBeShown()
+    await expect(codePage.codeSentBanner).toBeVisible()
+    return codePage
+  }
+
   async enterPhoneCode(account: TestAccount): Promise<NewEmailPage> {
     await new CheckYourPhonePage(this.page, this.language).enterCode(
       await getTestOtp(account.email, OTP_PURPOSE.recoveryVerifyPhone)
@@ -94,23 +174,41 @@ export class RecoveryJourney {
     return emailChangedPage
   }
 
+  /** Enters wrong codes on "Check your phone" until the code is used up */
+  async useUpPhoneCode(account: TestAccount): Promise<CodeExpiredPage> {
+    return this.useUpCode(
+      new CheckYourPhonePage(this.page, this.language),
+      await getTestOtp(account.email, OTP_PURPOSE.recoveryVerifyPhone),
+      'recover/check-phone/expired'
+    )
+  }
+
   /** Enters wrong codes on "Check your email" until the code is used up */
   async useUpEmailCode(newEmail: string): Promise<CodeExpiredPage> {
-    const checkNewEmailPage = new CheckNewEmailPage(this.page, this.language)
-    const code = await getTestOtp(newEmail, OTP_PURPOSE.recoveryVerifyEmail)
+    return this.useUpCode(
+      new CheckNewEmailPage(this.page, this.language),
+      await getTestOtp(newEmail, OTP_PURPOSE.recoveryVerifyEmail),
+      'recover/check-new-email/expired'
+    )
+  }
 
+  private async useUpCode(
+    codePage: SecurityCodePage,
+    code: string,
+    expiredPath: string
+  ): Promise<CodeExpiredPage> {
     // Each wrong code has to be submitted after the page for the previous one
     // has loaded, so the attempts cannot run in parallel
     for (let attempt = 1; attempt < OTP_MAX_ATTEMPTS; attempt++) {
-      await checkNewEmailPage.enterWrongCode(wrongCode(code)) // NOSONAR
+      await codePage.enterWrongCode(wrongCode(code)) // NOSONAR
     }
 
     // The last attempt uses up the code and leads to the expired code page
-    await checkNewEmailPage.enterCode(wrongCode(code))
+    await codePage.enterCode(wrongCode(code))
 
     const expiredPage = new CodeExpiredPage(
       this.page,
-      'recover/check-new-email/expired',
+      expiredPath,
       this.language
     )
     await expiredPage.expectToBeShown()

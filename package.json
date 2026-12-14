@@ -47,6 +47,7 @@
     "eslint-plugin-prettier": "5.5.6",
     "globals": "16.5.0",
     "husky": "9.1.7",
+    "mongodb": "7.10.0",
     "neostandard": "0.13.0",
     "prettier": "3.8.3"
   },

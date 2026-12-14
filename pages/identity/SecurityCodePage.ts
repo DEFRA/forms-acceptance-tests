@@ -12,14 +12,24 @@ export class SecurityCodePage extends IdentityPage {
   readonly problemsWithCode: Locator
   readonly codeSentBanner: Locator
   readonly codeNotCorrectError: Locator
+  /** The button that sends the code */
+  readonly submitButton: Locator
 
+  /**
+   * @param submitButtonText - the text of the button that sends the code,
+   * where it is not the usual "Continue"
+   */
   constructor(
     page: Page,
     language: Language,
     path: string,
-    headingText: string
+    headingText: string,
+    submitButtonText?: string
   ) {
     super(page, language, path, headingText)
+    this.submitButton = submitButtonText
+      ? page.getByRole('button', { name: submitButtonText, exact: true })
+      : this.continueButton
     this.codeInput = page.getByRole('textbox', {
       name: this.text.securityCodeLabel
     })
@@ -32,7 +42,7 @@ export class SecurityCodePage extends IdentityPage {
 
   async enterCode(code: string) {
     await this.codeInput.fill(code)
-    await this.continueButton.click()
+    await this.submitButton.click()
   }
 
   /**

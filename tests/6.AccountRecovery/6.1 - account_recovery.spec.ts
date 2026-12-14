@@ -270,35 +270,4 @@ test.describe('Account recovery', () => {
     await runnerPage.expectOnForm(SIGN_IN_FORM_PATH)
     await runnerPage.expectSignedInAs(newEmail)
   })
-
-  // identity-api sends no email or text message to a test address. It keeps
-  // only the code, without its language or wording, and keeps nothing of the
-  // "email address changed" notices (notice-service.js). These tests can be
-  // written once identity-api keeps what it would have sent to a test
-  // address, or once the tests can read messages back from GOV.UK Notify
-  const notCheckable = {
-    annotation: {
-      type: 'fixme',
-      description:
-        'identity-api does not keep the emails or text messages it would send to a test address'
-    }
-  }
-
-  test.fixme(
-    'the new address is sent an email saying the address has been changed to it',
-    notCheckable,
-    () => {}
-  )
-
-  test.fixme(
-    'the old address is sent an email saying the address has been changed, without the new address',
-    notCheckable,
-    () => {}
-  )
-
-  test.fixme(
-    'in Welsh, both codes and both "email address changed" emails are in Welsh',
-    notCheckable,
-    () => {}
-  )
 })

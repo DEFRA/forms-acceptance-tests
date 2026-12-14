@@ -92,6 +92,7 @@ runs:
         RUNNER_BASE_URL=http://localhost:3009
         IDENTITY_API_BASE_URL=http://localhost:3010
         OTP_TEST_READ_SECRET=local-test-read-secret
+        MONGO_URI=mongodb://localhost:27017/?directConnection=true
         EOF
 
         echo "Generated forms-acceptance-tests/.env for local journey tests"

@@ -1,4 +1,4 @@
-import type { Locator, Page } from '@playwright/test'
+import { expect, type Locator, type Page } from '@playwright/test'
 
 import { IdentityPage } from '~/pages/identity/IdentityPage.js'
 import { IDENTITY_TEXT, type Language } from '~/pages/identity/IdentityText.js'
@@ -18,5 +18,20 @@ export class CodeExpiredPage extends IdentityPage {
     const text = IDENTITY_TEXT[language].codeExpired
     super(page, language, path, text.heading)
     this.sendNewCodeButton = page.getByRole('button', { name: text.button })
+  }
+
+  /** Checks the page names the email address the code was sent to */
+  async expectSentToEmail(email: string) {
+    await expect(this.page.getByRole('main')).toContainText(
+      `${this.text.codeExpired.sentToEmail} ${email}`
+    )
+  }
+
+  /** Checks the page names the last 4 digits of the number the code went to */
+  async expectSentToPhoneEnding(phoneNumber: string) {
+    const lastFourDigits = phoneNumber.replace(/\D/g, '').slice(-4)
+    await expect(this.page.getByRole('main')).toContainText(
+      `${this.text.codeExpired.sentToPhone} ${lastFourDigits}`
+    )
   }
 }
