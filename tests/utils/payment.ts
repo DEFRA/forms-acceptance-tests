@@ -1,4 +1,4 @@
-import { expect, type Page } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
 
 import { FormPage } from '~/pages/FormPage.js'
 import { SelectPageTypePage } from '~/pages/SelectPageTypePage.js'
@@ -43,7 +43,8 @@ export type PaymentDetails = {
 export async function createDraftForm(page: Page, prefix: string) {
   const { slug, pagesUrl } = await createSharedDraftForm(
     page,
-    uniqueName(prefix)
+    uniqueName(prefix),
+    test.info()
   )
   return { slug, pagesUrl }
 }

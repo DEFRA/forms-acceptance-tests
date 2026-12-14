@@ -1,9 +1,6 @@
 import { test, expect } from '~/tests/fixtures.js'
 import { faker } from '@faker-js/faker/locale/en'
 
-// Declare the types of your fixtures
-
-// Rename the extended test object to avoid conflicts
 // Every test starts on a new draft form
 test.beforeEach(async ({ page, draftForm }) => {
   await expect(page).toHaveURL(draftForm.pagesUrl)

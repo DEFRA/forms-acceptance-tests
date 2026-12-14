@@ -14,7 +14,10 @@ export type DraftForm = {
  * A form name no other test will use: the prefix and 8 random digits.
  */
 export function uniqueName(prefix: string) {
-  return `${prefix} ${Math.random().toString().substring(2, 10)}`
+  const digits = Math.floor(Math.random() * 1e8)
+    .toString()
+    .padStart(8, '0')
+  return `${prefix} ${digits}`
 }
 
 /**

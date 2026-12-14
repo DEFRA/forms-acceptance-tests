@@ -24,6 +24,14 @@ type Fixtures = {
   /**
    * A new draft form, with the browser on its "Add and edit pages". Created
    * only for tests that ask for it.
+   *
+   * To start every test in a file on a new form, ask for it in a beforeEach:
+   *
+   *   test.beforeEach(async ({ page, draftForm }) => {
+   *     await expect(page).toHaveURL(draftForm.pagesUrl)
+   *   })
+   *
+   * The check always passes; it is there so the hook uses draftForm.
    */
   draftForm: DraftForm
 }
