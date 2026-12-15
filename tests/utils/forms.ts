@@ -1,5 +1,6 @@
 import { expect, type Page, type TestInfo } from '@playwright/test'
-import { FormPage } from '~/pages/FormPage.js'
+import { createFormViaApi } from '~/tests/utils/manager.js'
+import { recordCreatedForm } from '~/tests/utils/reporting.js'
 
 /**
  * A form name no other test will use: the prefix and 8 random digits.
@@ -26,35 +27,34 @@ export type DraftForm = NewForm & {
 }
 
 /**
- * Creates a form with the default organisation and team, and leaves the
- * browser on the form overview. Pass testInfo to list the form in the test
- * report.
+ * Creates a form with the default organisation and team through
+ * forms-manager, and opens its overview. Global teardown deletes it after the
+ * run. Pass testInfo to list the form in the test report.
+ *
+ * Tests of the create-form journey itself (1.01, 1.03, accessibility) go
+ * through the designer screens instead.
  */
 export async function createForm(
   page: Page,
   name: string,
   testInfo?: TestInfo
 ): Promise<NewForm> {
-  const formPage = new FormPage(page)
-  await formPage.goTo()
-  await formPage.enterFormName(name, testInfo)
-  await formPage.selectRadioOption('Environment Agency')
-  await formPage.fillTeamDetails('Team A', 'test@test.gov.uk')
-  await expect(formPage.editDraftButton).toBeVisible()
+  const { slug } = await createFormViaApi(name)
+  await page.goto(`/library/${slug}`)
+  await expect(page.getByRole('button', { name: 'Edit draft' })).toBeVisible()
 
-  const overviewUrl = page.url()
-  const slug = /\/library\/([^/?#]+)/.exec(overviewUrl)?.[1]
-  if (!slug) {
-    throw new Error(`Could not find the form slug in ${overviewUrl}`)
+  if (testInfo) {
+    await recordCreatedForm(testInfo, { name, url: page.url() })
   }
 
-  return { name, slug, overviewUrl }
+  return { name, slug, overviewUrl: page.url() }
 }
 
 /**
- * Creates a form with the default organisation and team, then opens its
- * draft editor on "Add and edit pages". Pass testInfo to list the form in
- * the test report.
+ * Creates a form with the default organisation and team through
+ * forms-manager, and opens its draft editor on "Add and edit pages". Global
+ * teardown deletes it after the run. Pass testInfo to list the form in the
+ * test report.
  */
 export async function createDraftForm(
   page: Page,
@@ -62,8 +62,8 @@ export async function createDraftForm(
   testInfo?: TestInfo
 ): Promise<DraftForm> {
   const form = await createForm(page, name, testInfo)
-  await new FormPage(page).editDraft()
-  await page.waitForURL('**/editor-v2/pages**')
+  await page.goto(`/library/${form.slug}/editor-v2/pages`)
+  await expect(page.getByRole('button', { name: 'Add new page' })).toBeVisible()
 
   return { ...form, pagesUrl: page.url() }
 }

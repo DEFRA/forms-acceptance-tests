@@ -4,6 +4,7 @@ import { FormPage } from '~/pages/FormPage.js'
 import { SelectPageTypePage } from '~/pages/SelectPageTypePage.js'
 import { SelectQuestionTypePage } from '~/pages/SelectQuestionTypePage.js'
 import { createAdminAccessToken } from '~/tests/utils/auth.js'
+import { managerBaseUrl } from '~/tests/utils/manager.js'
 import {
   createDraftForm as createSharedDraftForm,
   uniqueName
@@ -16,8 +17,6 @@ export const PAYMENT_TEST_API_KEY_SECRET = 'payment-test-api-key'
 export const PAYMENT_LIVE_API_KEY_SECRET = 'payment-live-api-key'
 export const PAYMENT_LIVE_API_KEY_PENDING_SECRET =
   'payment-live-api-key-pending'
-
-const managerBaseUrl = process.env.MANAGER_BASE_URL ?? 'http://localhost:3001'
 
 export function getPaymentTestApiKey() {
   const key = process.env.PAYMENT_TEST_API_KEY
