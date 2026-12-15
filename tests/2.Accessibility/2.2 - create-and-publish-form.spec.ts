@@ -1,4 +1,6 @@
+import { expect } from '@playwright/test'
 import { test } from '~/fixtures/main.js'
+import { TermsAndConditionsPage } from '~/pages/TermsAndConditionsPage.js'
 import { runAccessibilityCheck } from './accessibilityChecker.js'
 import { uniqueName } from '~/tests/utils/forms.js'
 
@@ -183,6 +185,15 @@ test.describe('Accessibility - full form creation and publish journey', () => {
         await page.getByRole('button', { name: 'Save and continue' }).click()
         await page.waitForURL('**/library/**')
 
+        // Terms and conditions, which the form needs before it can go live
+        await page.getByRole('link', { name: 'Incomplete' }).click()
+        await page.waitForURL('**/edit/terms-and-conditions')
+        await runAccessibilityCheck(page, testInfo, 'edit-terms-and-conditions')
+        const termsPage = new TermsAndConditionsPage(page)
+        await termsPage.agreeToTerms()
+        await termsPage.clickSaveAndContinue()
+        await page.waitForURL('**/library/**')
+
         // main overview page after filling all required fields
         await runAccessibilityCheck(
           page,
@@ -204,8 +215,10 @@ test.describe('Accessibility - full form creation and publish journey', () => {
       await page.getByRole('button', { name: 'Make draft live' }).click()
 
       // ── Step 15: Form overview – Live ──────────────────────────
-      await page.waitForURL('**/library/**')
-      await page.getByText('Live').first().waitFor()
+      await page.waitForURL(/\/library\/[^/]+$/)
+      await expect(
+        page.getByText('Live', { exact: true }).first()
+      ).toBeVisible()
       await runAccessibilityCheck(page, testInfo, 'form-overview-live')
     }
   )

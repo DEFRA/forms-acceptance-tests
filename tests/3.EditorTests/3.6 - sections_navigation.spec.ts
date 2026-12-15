@@ -1,5 +1,15 @@
+import type { Locator, Page } from '@playwright/test'
 import { test, expect } from '~/tests/fixtures.js'
 import { addWrittenQuestionPage } from '~/tests/3.EditorTests/utils.js'
+
+/** A section's card on the sections page, found by its heading */
+function sectionCard(page: Page, heading: string | Locator) {
+  const title =
+    typeof heading === 'string'
+      ? page.getByRole('heading', { name: heading, exact: true })
+      : heading
+  return page.locator('.app-section-card', { has: title })
+}
 
 test.use({ formNamePrefix: 'Sections test form' })
 
@@ -76,9 +86,7 @@ test('should assign pages to Section One and Section Two', async ({
     .selectOption({ label: 'Section Two' })
   await questionThreeRow.getByRole('button', { name: 'Assign' }).click()
 
-  const sectionOneAssigned = page
-    .getByRole('heading', { name: 'Section 1: Section One' })
-    .locator('../..')
+  const sectionOneAssigned = sectionCard(page, 'Section 1: Section One')
   await expect(sectionOneAssigned).toContainText('Question One')
   await expect(sectionOneAssigned).toContainText('Question Two')
 
@@ -87,7 +95,7 @@ test('should assign pages to Section One and Section Two', async ({
     exact: true
   })
 
-  const sectionTwoParent = sectionTwoAssigned.locator('../..')
+  const sectionTwoParent = sectionCard(page, sectionTwoAssigned)
   await expect(sectionTwoParent).toContainText('Question Three')
 
   const previewPanel = page.locator('[role="tabpanel"]')
@@ -180,14 +188,13 @@ test('should reassign a question from Section One to Section Two', async ({
     exact: true
   })
 
-  const sectionOneParent = sectionOneAssigned.locator('../..')
-  const sectionTwoParent = sectionTwoAssigned.locator('../..')
+  const sectionOneParent = sectionCard(page, sectionOneAssigned)
+  const sectionTwoParent = sectionCard(page, sectionTwoAssigned)
 
   await expect(sectionOneParent).toContainText('Question One')
   await expect(sectionOneParent).toContainText('Question Two')
 
-  await sectionOneAssigned
-    .locator('../..')
+  await sectionCard(page, sectionOneAssigned)
     .locator('li', { hasText: 'Question Two' })
     .getByRole('button', { name: 'Unassign' })
     .click()
@@ -269,9 +276,7 @@ test('should be able to reorder sections', async ({
   await questionTwoRow.locator('select').selectOption({ label: 'Section Two' })
   await questionTwoRow.getByRole('button', { name: 'Assign' }).click()
 
-  const sectionOneAssigned = page
-    .getByRole('heading', { name: 'Section 1: Section One' })
-    .locator('../..')
+  const sectionOneAssigned = sectionCard(page, 'Section 1: Section One')
   await expect(sectionOneAssigned).toContainText('Question One')
 
   const sectionTwoAssigned = page.getByRole('heading', {
@@ -279,7 +284,7 @@ test('should be able to reorder sections', async ({
     exact: true
   })
 
-  const sectionTwoParent = sectionTwoAssigned.locator('../..')
+  const sectionTwoParent = sectionCard(page, sectionTwoAssigned)
   await expect(sectionTwoParent).not.toContainText('Question One')
   await expect(sectionTwoParent).toContainText('Question Two')
   // reorder sections

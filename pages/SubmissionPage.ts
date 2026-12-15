@@ -15,7 +15,7 @@ export class SubmissionPage {
   }
 
   async verifyLede(body: string) {
-    const lede = this.page.getByText(body)
+    const lede = this.page.getByText(body, { exact: true })
     await expect(lede).toBeVisible()
   }
 

@@ -74,10 +74,11 @@ test('should show draft edit history after adding questions across edit sessions
   await page.getByRole('link', { name: 'Back to form overview' }).click()
 
   // get the history panel
-  const historyPanel = page
-    .getByRole('heading', { name: 'History', exact: true })
-    .locator('../..')
-  const historyPanelText = await historyPanel.innerText()
-  expect(historyPanelText).toMatch(/Form created/)
-  expect(historyPanelText).toMatch(/Draft edited|Edited the draft form/)
+  // The overview's history panel lists recent events in a timeline
+  await expect(
+    page.getByRole('heading', { name: 'History', exact: true })
+  ).toBeVisible()
+  const timeline = page.locator('ol.app-timeline')
+  await expect(timeline).toContainText(/Form created/)
+  await expect(timeline).toContainText(/Draft edited|Edited the draft form/)
 })

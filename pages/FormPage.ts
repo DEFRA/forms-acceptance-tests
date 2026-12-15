@@ -166,7 +166,8 @@ export class FormPage {
   async verifySuccessBannerEmailUpdated() {
     await expect(
       this.page.getByText(
-        'Email address for sending submitted forms has been updated'
+        'Email address for sending submitted forms has been updated',
+        { exact: true }
       )
     ).toBeVisible()
   }

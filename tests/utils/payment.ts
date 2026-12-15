@@ -102,7 +102,7 @@ export async function addPaymentQuestion(
   })
   await page.waitForURL('**/questions')
   await expect(
-    page.getByText('Changes saved successfully').first()
+    page.getByText('Changes saved successfully', { exact: true }).first()
   ).toBeVisible()
   return page.url()
 }

@@ -77,13 +77,15 @@ test.describe('1.24 - Publishing a form with a payment question', () => {
   test('1.24.2 - with a pending live key the form goes live and the key becomes the live key', async () => {
     await seedPendingLiveKey(formId)
     await page.goto(`/library/${slug}`)
-    await expect(page.getByText(PENDING_BANNER)).toBeVisible()
+    await expect(page.getByText(PENDING_BANNER, { exact: true })).toBeVisible()
 
     await makeDraftLive(page, slug)
 
     await expect(page).toHaveURL(new RegExp(`/library/${slug}$`))
-    await expect(page.getByText('This form is now live')).toBeVisible()
-    await expect(page.getByText(PENDING_BANNER)).toHaveCount(0)
+    await expect(
+      page.getByText('This form is now live', { exact: true })
+    ).toBeVisible()
+    await expect(page.getByText(PENDING_BANNER, { exact: true })).toHaveCount(0)
 
     expect(await secretExists(formId, PAYMENT_LIVE_API_KEY_SECRET)).toBe(true)
     expect(
@@ -123,7 +125,9 @@ test.describe('1.24 - Publishing a form with a payment question', () => {
     expect(await secretExists(formId, PAYMENT_LIVE_API_KEY_SECRET)).toBe(true)
 
     await makeDraftLive(page, slug)
-    await expect(page.getByText('This form is now live')).toBeVisible()
+    await expect(
+      page.getByText('This form is now live', { exact: true })
+    ).toBeVisible()
 
     expect(await secretExists(formId, PAYMENT_LIVE_API_KEY_SECRET)).toBe(false)
   })

@@ -12,12 +12,15 @@ export class ManagerConditionsPage {
     this.page = page
     this.heading = page.getByRole('heading', { name: /Manage conditions/i })
     this.noConditionsMessage = page.getByText(
-      'No conditions available to use. Create a new condition.'
+      'No conditions available to use. Create a new condition.',
+      { exact: true }
     )
     this.conditionsManagerLink = page.getByRole('link', {
       name: 'conditions manager'
     })
-    this.andCreateText = page.getByText('and create a condition.')
+    this.andCreateText = page.getByText('and create a condition.', {
+      exact: true
+    })
     this.createNewConditionLink = page.getByRole('link', {
       name: 'Create new condition'
     })

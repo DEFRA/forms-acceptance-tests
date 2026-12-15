@@ -1,13 +1,7 @@
 import type { Page } from '@playwright/test'
 import { test, expect } from '~/tests/fixtures.js'
-import { getHref } from '~/tests/utils/links.js'
+import { publishForm } from '~/tests/utils/publish.js'
 import { closeMapHelpOverlay } from '~/tests/utils/map.js'
-
-import { PrivacyNoticePage } from '~/pages/PrivacyNoticePage.js'
-import { TermsAndConditionsPage } from '~/pages/TermsAndConditionsPage.js'
-
-const supportEmailAddress = 'support@example.gov.uk'
-const submissionsEmailAddress = 'submissions@example.gov.uk'
 
 const seededGeospatialFeatures = [
   {
@@ -83,112 +77,6 @@ async function seedGeospatialFeatures(page: Page) {
     }, seededGeospatialFeatures)
 }
 
-async function completeOverviewForPublishing(page: Page) {
-  await page
-    .getByRole('navigation')
-    .getByRole('link', { name: 'Overview' })
-    .click()
-  await page.waitForURL('**/library/**')
-
-  await page
-    .getByRole('link', { name: 'Enter email address for support' })
-    .click()
-  await page
-    .getByRole('textbox', { name: 'Email address' })
-    .fill(supportEmailAddress)
-  await page
-    .getByRole('textbox', { name: 'Response time' })
-    .fill('We aim to respond within 2 working days')
-  await page.getByRole('button', { name: 'Save and continue' }).click()
-
-  await page.getByRole('link', { name: 'Enter what happens next' }).click()
-  await page
-    .getByRole('textbox', {
-      name: 'What will happen after a user submits a form?'
-    })
-    .fill(
-      "We'll send you an email to let you know the outcome. You'll usually get a response within 10 working days."
-    )
-  await page.getByRole('button', { name: 'Save and continue' }).click()
-
-  await page.getByRole('link', { name: 'Add privacy notice' }).click()
-  const privacyNoticePage = new PrivacyNoticePage(page)
-  await privacyNoticePage.selectPrivacyNoticeType('link')
-  await privacyNoticePage.fillPrivacyNoticeUrl(
-    'https://www.gov.uk/help/privacy-notice'
-  )
-  await privacyNoticePage.clickSaveAndContinue()
-
-  await page
-    .getByRole('link', { name: 'Enter email address', exact: true })
-    .click()
-  await page
-    .getByRole('textbox', {
-      name: 'What email address should submitted forms be sent to?'
-    })
-    .fill(submissionsEmailAddress)
-  await page.getByRole('button', { name: 'Save and continue' }).click()
-
-  await page
-    .getByRole('link', { name: 'Enter phone number for support' })
-    .click()
-  await page.getByRole('textbox', { name: 'phone' }).fill('01234 567890')
-  await page.getByRole('button', { name: 'Save and continue' }).click()
-
-  await page
-    .getByRole('link', { name: 'Enter online contact link for support' })
-    .click()
-  await page
-    .getByRole('textbox', { name: 'Contact link', exact: true })
-    .fill('https://www.defra.gov.uk/contact')
-  await page
-    .getByRole('textbox', { name: 'Text to describe the contact link' })
-    .fill('Online contact form')
-  await page.getByRole('button', { name: 'Save and continue' }).click()
-  await page.waitForURL('**/library/**')
-}
-
-async function agreeToTermsAndConditions(page: Page) {
-  const termsAndConditionsPage = new TermsAndConditionsPage(page)
-
-  await page.getByRole('link', { name: 'Incomplete' }).click()
-  await page.waitForURL('**/edit/terms-and-conditions')
-  await termsAndConditionsPage.agreeToTerms()
-  await termsAndConditionsPage.clickSaveAndContinue()
-  await page.waitForURL('**/library/**')
-}
-
-async function publishForm(page: Page) {
-  await page.getByRole('button', { name: 'Make draft live' }).click()
-  await page.waitForURL('**/make-draft-live**')
-  await page.getByRole('button', { name: 'Make draft live' }).click()
-  await page.waitForURL('**/library/**')
-
-  await expect(page.getByText('Live').first()).toBeVisible()
-}
-
-async function getLiveFormUrl(page: Page) {
-  const liveLink = page
-    .locator('a[href*="/form/"]:not([href*="/preview/"])')
-    .first()
-
-  await expect(liveLink).toBeVisible()
-  return getHref(liveLink)
-}
-
-async function startFormIfRequired(page: Page) {
-  const startNowLink = page.getByRole('link', { name: /Start now/i })
-  if (await startNowLink.isVisible().catch(() => false)) {
-    await startNowLink.click()
-    return
-  }
-
-  const startNowButton = page.getByRole('button', { name: /Start now/i })
-  if (await startNowButton.isVisible().catch(() => false)) {
-    await startNowButton.click()
-  }
-}
-
 test.use({ formNamePrefix: 'Automated test - Playwright map form' })
 
 // Every test starts on a new draft form
@@ -202,7 +90,8 @@ test('1.8 - should create a new form with an area or points on a map question', 
   selectPageTypePage,
   selectQuestionTypePage,
   pageOverview,
-  editQuestionPage
+  editQuestionPage,
+  draftForm
 }) => {
   test.setTimeout(120_000)
 
@@ -244,14 +133,10 @@ test('1.8 - should create a new form with an area or points on a map question', 
 
   await pageOverview.verifySuccessBanner('Changes saved successfully')
 
-  await completeOverviewForPublishing(page)
-  await agreeToTermsAndConditions(page)
-  await publishForm(page)
-  const liveFormUrl = await getLiveFormUrl(page)
+  const liveFormUrl = await publishForm(page, draftForm.slug)
 
   await page.setViewportSize({ width: 1440, height: 1400 })
   await page.goto(liveFormUrl)
-  await startFormIfRequired(page)
 
   await expect(
     page.getByRole('heading', { name: 'Add all the barn locations' })
@@ -289,7 +174,9 @@ test('1.8 - should create a new form with an area or points on a map question', 
   await expect(
     page.locator('dt.govuk-summary-list__key', { hasText: 'Barn locations' })
   ).toBeVisible()
-  await expect(page.getByText('Added 3 locations')).toBeVisible()
+  await expect(
+    page.getByText('Added 3 locations', { exact: true })
+  ).toBeVisible()
 
   await page.getByRole('button', { name: 'Submit' }).click()
 

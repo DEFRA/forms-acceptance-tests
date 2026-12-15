@@ -1,13 +1,11 @@
 import type { Page } from '@playwright/test'
 import { expect, test } from '~/tests/fixtures.js'
 import { fileURLToPath } from 'node:url'
-import { getHref } from '~/tests/utils/links.js'
+import { publishForm } from '~/tests/utils/publish.js'
 
 import type { FormPage } from '~/pages/FormPage.js'
-import { PrivacyNoticePage } from '~/pages/PrivacyNoticePage.js'
 import type { SelectPageTypePage } from '~/pages/SelectPageTypePage.js'
 import type { SelectQuestionTypePage } from '~/pages/SelectQuestionTypePage.js'
-import { TermsAndConditionsPage } from '~/pages/TermsAndConditionsPage.js'
 import { createAdminAccessToken } from '~/tests/utils/auth.js'
 
 const uploadFixturePath = fileURLToPath(
@@ -16,7 +14,6 @@ const uploadFixturePath = fileURLToPath(
 
 const designerBaseUrl = process.env.DESIGNER_BASE_URL
 const submissionApiBaseUrl = process.env.SUBMISSION_API_BASE_URL
-const supportEmailAddress = 'support@defra.gov.uk'
 const submissionsEmailAddress = 'submissions@defra.gov.uk'
 
 type SubmissionData = {
@@ -75,112 +72,6 @@ async function turnReferenceNumberPageOn(formPage: FormPage) {
   await formPage.page.getByRole('button', { name: 'Save changes' }).click()
 }
 
-async function completeOverviewForPublishing(page: Page) {
-  await page
-    .getByRole('navigation')
-    .getByRole('link', { name: 'Overview' })
-    .click()
-  await page.waitForURL('**/library/**')
-
-  await page
-    .getByRole('link', { name: 'Enter email address for support' })
-    .click()
-  await page
-    .getByRole('textbox', { name: 'Email address' })
-    .fill(supportEmailAddress)
-  await page
-    .getByRole('textbox', { name: 'Response time' })
-    .fill('We aim to respond within 2 working days')
-  await page.getByRole('button', { name: 'Save and continue' }).click()
-
-  await page.getByRole('link', { name: 'Enter what happens next' }).click()
-  await page
-    .getByRole('textbox', {
-      name: 'What will happen after a user submits a form?'
-    })
-    .fill(
-      "We'll send you an email to let you know the outcome. You'll usually get a response within 10 working days."
-    )
-  await page.getByRole('button', { name: 'Save and continue' }).click()
-
-  await page.getByRole('link', { name: 'Add privacy notice' }).click()
-  const privacyNoticePage = new PrivacyNoticePage(page)
-  await privacyNoticePage.selectPrivacyNoticeType('link')
-  await privacyNoticePage.fillPrivacyNoticeUrl(
-    'https://www.gov.uk/help/privacy-notice'
-  )
-  await privacyNoticePage.clickSaveAndContinue()
-
-  await page
-    .getByRole('link', { name: 'Enter email address', exact: true })
-    .click()
-  await page
-    .getByRole('textbox', {
-      name: 'What email address should submitted forms be sent to?'
-    })
-    .fill(submissionsEmailAddress)
-  await page.getByRole('button', { name: 'Save and continue' }).click()
-
-  await page
-    .getByRole('link', { name: 'Enter phone number for support' })
-    .click()
-  await page.getByRole('textbox', { name: 'phone' }).fill('01234 567890')
-  await page.getByRole('button', { name: 'Save and continue' }).click()
-
-  await page
-    .getByRole('link', { name: 'Enter online contact link for support' })
-    .click()
-  await page
-    .getByRole('textbox', { name: 'Contact link', exact: true })
-    .fill('https://www.defra.gov.uk/contact')
-  await page
-    .getByRole('textbox', { name: 'Text to describe the contact link' })
-    .fill('Online contact form')
-  await page.getByRole('button', { name: 'Save and continue' }).click()
-  await page.waitForURL('**/library/**')
-}
-
-async function agreeToTermsAndConditions(page: Page) {
-  const termsAndConditionsPage = new TermsAndConditionsPage(page)
-
-  await page.getByRole('link', { name: 'Incomplete' }).click()
-  await page.waitForURL('**/edit/terms-and-conditions')
-  await termsAndConditionsPage.agreeToTerms()
-  await termsAndConditionsPage.clickSaveAndContinue()
-  await page.waitForURL('**/library/**')
-}
-
-async function publishForm(page: Page) {
-  await page.getByRole('button', { name: 'Make draft live' }).click()
-  await page.waitForURL('**/make-draft-live**')
-  await page.getByRole('button', { name: 'Make draft live' }).click()
-  await page.waitForURL('**/library/**')
-
-  await expect(page.getByText('Live').first()).toBeVisible()
-}
-
-async function getLiveFormUrl(page: Page) {
-  const liveLink = page
-    .locator('a[href*="/form/"]:not([href*="/preview/"])')
-    .first()
-
-  await expect(liveLink).toBeVisible()
-  return getHref(liveLink)
-}
-
-async function startFormIfRequired(page: Page) {
-  const startNowLink = page.getByRole('link', { name: /Start now/i })
-  if (await startNowLink.isVisible().catch(() => false)) {
-    await startNowLink.click()
-    return
-  }
-
-  const startNowButton = page.getByRole('button', { name: /Start now/i })
-  if (await startNowButton.isVisible().catch(() => false)) {
-    await startNowButton.click()
-  }
-}
-
 async function setSupportingEvidenceFile(page: Page) {
   const fileInput = page.locator('form [name="file"]').first()
   await fileInput.evaluate(
@@ -231,7 +122,6 @@ async function uploadSupportingEvidence(page: Page) {
 
 async function submitLiveForm(page: Page, liveFormUrl: string) {
   await page.goto(liveFormUrl)
-  await startFormIfRequired(page)
 
   await page
     .getByRole('textbox', { name: /What is your name\?/i })
@@ -474,11 +364,8 @@ test('1.7.1 - should create, publish and submit a form with supporting evidence 
   // turn ref number on
   await turnReferenceNumberPageOn(formPage)
 
-  await completeOverviewForPublishing(page)
-  await agreeToTermsAndConditions(page)
-  await publishForm(page)
+  const liveFormUrl = await publishForm(page, draftForm.slug)
 
-  const liveFormUrl = await getLiveFormUrl(page)
   const referenceNumber = await submitLiveForm(page, liveFormUrl)
 
   const submissionData =

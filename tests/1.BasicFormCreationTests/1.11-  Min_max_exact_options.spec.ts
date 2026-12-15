@@ -22,7 +22,9 @@ test('1.11 - should allow minimum and maximum month year values', async ({
   await pageOverview.verifySuccessBanner('Changes saved successfully')
 
   await pageOverview.clickChangeLinkForQuestionByName('When did you enter UK')
-  await page.getByText('Additional settings (optional)').click()
+  await page
+    .getByText('Additional settings (optional)', { exact: true })
+    .click()
 
   const firstDate = page
     .locator('fieldset')
@@ -34,10 +36,12 @@ test('1.11 - should allow minimum and maximum month year values', async ({
     .first()
 
   await expect(
-    page.getByText('If the date must be between two dates (optional)')
+    page.getByText('If the date must be between two dates (optional)', {
+      exact: true
+    })
   ).toBeVisible()
-  await expect(page.getByText('First date')).toBeVisible()
-  await expect(page.getByText('Second date')).toBeVisible()
+  await expect(page.getByText('First date', { exact: true })).toBeVisible()
+  await expect(page.getByText('Second date', { exact: true })).toBeVisible()
 
   await firstDate.getByLabel('Month').fill('1')
   await firstDate.getByLabel('Year').fill('2020')
@@ -48,7 +52,9 @@ test('1.11 - should allow minimum and maximum month year values', async ({
   await pageOverview.verifySuccessBanner('Changes saved successfully')
 
   await pageOverview.clickChangeLinkForQuestionByName('When did you enter UK')
-  await page.getByText('Additional settings (optional)').click()
+  await page
+    .getByText('Additional settings (optional)', { exact: true })
+    .click()
 
   await expect(firstDate.getByLabel('Month')).toHaveValue('01')
   await expect(firstDate.getByLabel('Year')).toHaveValue('2020')
@@ -75,7 +81,9 @@ test('1.11a - should allow minimum and maximum date month year values', async ({
   await pageOverview.clickChangeLinkForQuestionByName(
     'What date did you start?'
   )
-  await page.getByText('Additional settings (optional)').click()
+  await page
+    .getByText('Additional settings (optional)', { exact: true })
+    .click()
 
   const firstDate = page
     .locator('fieldset')
@@ -99,7 +107,9 @@ test('1.11a - should allow minimum and maximum date month year values', async ({
   await pageOverview.clickChangeLinkForQuestionByName(
     'What date did you start?'
   )
-  await page.getByText('Additional settings (optional)').click()
+  await page
+    .getByText('Additional settings (optional)', { exact: true })
+    .click()
 
   await expect(firstDate.getByLabel('Day')).toHaveValue('05')
   await expect(firstDate.getByLabel('Month')).toHaveValue('02')
@@ -129,7 +139,9 @@ test('1.11c - should allow maximum days in the past and maximum days in the futu
   await pageOverview.clickChangeLinkForQuestionByName(
     'When did the event happen?'
   )
-  await page.getByText('Additional settings (optional)').click()
+  await page
+    .getByText('Additional settings (optional)', { exact: true })
+    .click()
 
   // Use the visible labels for these fields and fill them
   const maxPastField = page.getByLabel('Max days in the past (optional)')
@@ -145,7 +157,9 @@ test('1.11c - should allow maximum days in the past and maximum days in the futu
   await pageOverview.clickChangeLinkForQuestionByName(
     'When did the event happen?'
   )
-  await page.getByText('Additional settings (optional)').click()
+  await page
+    .getByText('Additional settings (optional)', { exact: true })
+    .click()
 
   await expect(page.getByLabel('Max days in the past (optional)')).toHaveValue(
     '30'

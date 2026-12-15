@@ -30,7 +30,9 @@ test('1.6.1 - should navigate to terms and conditions page and agree', async ({
   // Verify redirected back to overview with success notification
   await expect(page).toHaveURL(newForm.overviewUrl)
   await expect(
-    page.getByLabel('Success').getByText('Terms and conditions accepted')
+    page
+      .getByLabel('Success')
+      .getByText('Terms and conditions accepted', { exact: true })
   ).toBeVisible()
 
   // Verify T&C now shows as 'Agreed'
@@ -94,7 +96,8 @@ test('1.6.4 - should require terms and conditions before publishing a new form',
   await makeDraftLive(page, draftForm.slug)
   await expect(
     page.getByText(
-      'You must confirm you meet the terms and conditions before you make this form live.'
+      'You must confirm you meet the terms and conditions before you make this form live.',
+      { exact: true }
     )
   ).toBeVisible()
 

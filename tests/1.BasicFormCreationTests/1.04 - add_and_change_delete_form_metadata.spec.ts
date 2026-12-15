@@ -255,9 +255,12 @@ test('1.4.12 - should add a privacy notice markdown content for the form', async
   await privacyNoticePage.fillPrivacyNoticeText(markdownContent)
   await privacyNoticePage.clickSaveAndContinue()
 
-  // Assert the dummy URL is visible on the page (update selector if needed)
-  await expect(page.getByText('Privacy heading')).toBeVisible()
-  await expect(page.getByText('privacy line 1')).toBeVisible()
+  // The overview shows the markdown as entered, on one line
+  await expect(
+    page.getByText('# Privacy heading * privacy line 1 * privacy line 2', {
+      exact: true
+    })
+  ).toBeVisible()
 })
 
 test('1.4.13 - should amend team name', async ({ page, formPage }) => {

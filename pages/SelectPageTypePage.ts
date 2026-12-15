@@ -28,7 +28,9 @@ export class SelectPageTypePage {
       name: 'There is a problem'
     })
     this.errorLink = page.getByRole('link', { name: 'Select a page type' })
-    this.mainHeading = page.getByText('What kind of page do you need?')
+    this.mainHeading = page.getByText('What kind of page do you need?', {
+      exact: true
+    })
     this.caption = page.locator('.app-masthead__caption')
     this.questionPageLabel = page.locator('label[for="pageType"]')
     this.questionPageHint = page.locator('#pageType-item-hint')

@@ -46,7 +46,9 @@ test('should create a condition for Yes/No and apply it to page 2', async ({
   await editConditionPage.selectYesNoValue('Yes')
   await editConditionPage.setConditionName('Over 18 Yes')
   await editConditionPage.saveCondition()
-  await expect(page.getByText('Changes saved successfully')).toBeVisible()
+  await expect(
+    page.getByText('Changes saved successfully', { exact: true })
+  ).toBeVisible()
 
   // Assert user is redirected to Manage Conditions page
   const managerConditionsPage = new ManagerConditionsPage(page)
@@ -55,10 +57,10 @@ test('should create a condition for Yes/No and apply it to page 2', async ({
   expect(headingText).toMatch(/Manage conditions/i)
 
   // Assert that the created condition is displayed
-  await expect(page.getByText('Over 18 Yes')).toBeVisible()
+  await expect(page.getByText('Over 18 Yes', { exact: true })).toBeVisible()
 
   // Assert page layout: heading, columns, and edit/delete links
-  await expect(page.getByText('All conditions')).toBeVisible()
+  await expect(page.getByText('All conditions', { exact: true })).toBeVisible()
 
   await expect(
     page.getByRole('columnheader', { name: /Used in/i })
@@ -119,7 +121,7 @@ test('should not allow creating two conditions with the same name', async ({
 
   const headingText = await managerConditionsPage.getPageHeadingText()
   expect(headingText).toMatch(/Manage conditions/i)
-  await expect(page.getByText('DuplicateName')).toBeVisible()
+  await expect(page.getByText('DuplicateName', { exact: true })).toBeVisible()
 
   // Try to create a second condition with the same name
 
@@ -130,5 +132,7 @@ test('should not allow creating two conditions with the same name', async ({
   await editConditionPage.setConditionName('DuplicateName')
   await editConditionPage.saveCondition()
   // Assert error is shown for duplicate name
-  await expect(page.getByText('duplicate condition name').first()).toBeVisible()
+  await expect(
+    page.getByRole('link', { name: 'Duplicate condition name' })
+  ).toBeVisible()
 })
