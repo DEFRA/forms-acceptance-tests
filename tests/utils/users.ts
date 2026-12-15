@@ -16,6 +16,7 @@ export const AUTH_DIR = 'playwright/.auth'
 
 /** Mock OIDC users set up for parallel workers, password "password" */
 export const ACCEPTANCE_USER_COUNT = 5
+const ACCEPTANCE_USER_PASSWORD = 'password'
 
 export interface TestUser {
   username: string
@@ -56,9 +57,20 @@ export function usersForWorkers(workers: number): TestUser[] {
 
   return Array.from({ length: workers }, (_, i) => ({
     username: `acceptance-${i + 1}`,
-    password: 'password',
+    password: ACCEPTANCE_USER_PASSWORD,
     displayName: `Acceptance ${i + 1}`
   }))
+}
+
+/** The password of a user from usersForWorkers */
+export function passwordFor(username: string) {
+  if (/^acceptance-\d+$/.test(username)) {
+    return ACCEPTANCE_USER_PASSWORD
+  }
+  if (username === process.env.AUTH_EMAIL && process.env.AUTH_PASSWORD) {
+    return process.env.AUTH_PASSWORD
+  }
+  throw new Error(`No password known for ${username}`)
 }
 
 /** Records who a worker's session file belongs to */

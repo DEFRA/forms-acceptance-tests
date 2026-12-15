@@ -104,6 +104,19 @@ fails.
 If tests fail because a session is out of date (for example after the harness restarts), delete
 `playwright/.auth/` and run again to sign in afresh.
 
+### Test forms and clean-up
+
+Tests that need a form to work on (the `draftForm` and `newForm` fixtures in
+`tests/fixtures.ts`, and `createForm` / `createDraftForm` in
+`tests/utils/forms.ts`) create it through the forms-manager API
+(`MANAGER_BASE_URL`), signed in as the worker's user, then add pages and
+questions in the designer as before. The create-form journey itself is still
+tested through the designer screens in 1.01, 1.03 and the accessibility tests.
+
+Global teardown deletes the forms created through the API. Live forms can't be
+deleted, so they are kept. To keep every form, for example to look at one after
+a failure, run with `KEEP_TEST_FORMS=1`.
+
 ### Running on GitHub
 
 The acceptance tests can be run as a Github workflow.

@@ -1,6 +1,8 @@
 import fs from 'node:fs'
 import path from 'node:path'
 
+import { deleteCreatedForms } from '~/tests/utils/manager.js'
+
 const reportDir = 'test-results/axe-core-reports'
 const resultsDir = path.join(reportDir, 'results')
 const summaryJsonPath = path.join(reportDir, 'violations-summary.json')
@@ -47,6 +49,11 @@ type AggregatedViolation = {
 }
 
 export default async function globalTeardown() {
+  await deleteCreatedForms()
+  writeAccessibilitySummary()
+}
+
+function writeAccessibilitySummary() {
   if (!fs.existsSync(resultsDir)) {
     return
   }
