@@ -7,12 +7,18 @@ import { SelectPageTypePage } from '~/pages/SelectPageTypePage.js'
 import { SelectQuestionTypePage } from '~/pages/SelectQuestionTypePage.js'
 import {
   createDraftForm,
+  createForm,
   uniqueName,
-  type DraftForm
+  type DraftForm,
+  type NewForm
 } from '~/tests/utils/forms.js'
 
 export { expect } from '@playwright/test'
-export { uniqueName, type DraftForm } from '~/tests/utils/forms.js'
+export {
+  uniqueName,
+  type DraftForm,
+  type NewForm
+} from '~/tests/utils/forms.js'
 
 type Fixtures = {
   formPage: FormPage
@@ -34,6 +40,16 @@ type Fixtures = {
    * The check always passes; it is there so the hook uses draftForm.
    */
   draftForm: DraftForm
+  /**
+   * A new form, with the browser left on its overview. For tests of the
+   * overview (form details, terms and conditions) that don't need the
+   * draft editor. Ask for it the same way as draftForm:
+   *
+   *   test.beforeEach(async ({ page, newForm }) => {
+   *     await expect(page).toHaveURL(newForm.overviewUrl)
+   *   })
+   */
+  newForm: NewForm
 }
 
 type Options = {
@@ -71,5 +87,9 @@ export const test = base.extend<Fixtures & Options>({
     // Through the UI for now. Moving this to the forms-manager API later
     // won't need any spec to change.
     await use(await createDraftForm(page, uniqueName(formNamePrefix), testInfo))
+  },
+
+  newForm: async ({ page, formNamePrefix }, use, testInfo) => {
+    await use(await createForm(page, uniqueName(formNamePrefix), testInfo))
   }
 })

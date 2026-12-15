@@ -1,14 +1,5 @@
-import type { Page, TestInfo } from '@playwright/test'
+import { expect, type Page, type TestInfo } from '@playwright/test'
 import { FormPage } from '~/pages/FormPage.js'
-
-export type DraftForm = {
-  /** The form name as entered */
-  name: string
-  /** The form's slug, taken from the editor URL */
-  slug: string
-  /** The draft's "Add and edit pages" URL */
-  pagesUrl: string
-}
 
 /**
  * A form name no other test will use: the prefix and 8 random digits.
@@ -18,6 +9,46 @@ export function uniqueName(prefix: string) {
     .toString()
     .padStart(8, '0')
   return `${prefix} ${digits}`
+}
+
+export type NewForm = {
+  /** The form name as entered */
+  name: string
+  /** The form's slug, taken from the overview URL */
+  slug: string
+  /** The form overview URL */
+  overviewUrl: string
+}
+
+export type DraftForm = NewForm & {
+  /** The draft's "Add and edit pages" URL */
+  pagesUrl: string
+}
+
+/**
+ * Creates a form with the default organisation and team, and leaves the
+ * browser on the form overview. Pass testInfo to list the form in the test
+ * report.
+ */
+export async function createForm(
+  page: Page,
+  name: string,
+  testInfo?: TestInfo
+): Promise<NewForm> {
+  const formPage = new FormPage(page)
+  await formPage.goTo()
+  await formPage.enterFormName(name, testInfo)
+  await formPage.selectRadioOption('Environment Agency')
+  await formPage.fillTeamDetails('Team A', 'test@test.gov.uk')
+  await expect(formPage.editDraftButton).toBeVisible()
+
+  const overviewUrl = page.url()
+  const slug = /\/library\/([^/?#]+)/.exec(overviewUrl)?.[1]
+  if (!slug) {
+    throw new Error(`Could not find the form slug in ${overviewUrl}`)
+  }
+
+  return { name, slug, overviewUrl }
 }
 
 /**
@@ -30,19 +61,9 @@ export async function createDraftForm(
   name: string,
   testInfo?: TestInfo
 ): Promise<DraftForm> {
-  const formPage = new FormPage(page)
-  await formPage.goTo()
-  await formPage.enterFormName(name, testInfo)
-  await formPage.selectRadioOption('Environment Agency')
-  await formPage.fillTeamDetails('Team A', 'test@test.gov.uk')
-  await formPage.editDraft()
+  const form = await createForm(page, name, testInfo)
+  await new FormPage(page).editDraft()
   await page.waitForURL('**/editor-v2/pages**')
 
-  const pagesUrl = page.url()
-  const slug = /\/library\/([^/?#]+)/.exec(pagesUrl)?.[1]
-  if (!slug) {
-    throw new Error(`Could not find the form slug in ${pagesUrl}`)
-  }
-
-  return { name, slug, pagesUrl }
+  return { ...form, pagesUrl: page.url() }
 }

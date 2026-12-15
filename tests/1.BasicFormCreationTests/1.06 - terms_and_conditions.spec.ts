@@ -1,24 +1,17 @@
-import { test, expect } from '@playwright/test'
-import { FormPage } from '~/pages/FormPage.js'
+import { test, expect } from '~/tests/fixtures.js'
 import { TermsAndConditionsPage } from '~/pages/TermsAndConditionsPage.js'
-import { SelectPageTypePage } from '~/pages/SelectPageTypePage.js'
-import { PrivacyNoticePage } from '~/pages/PrivacyNoticePage.js'
+import {
+  agreeToTermsAndConditions,
+  fillFormDetailsForPublishing,
+  makeDraftLive
+} from '~/tests/utils/publish.js'
 
 test('1.6.1 - should navigate to terms and conditions page and agree', async ({
-  page
+  page,
+  newForm
 }) => {
-  // Create a form
-  const formPage = new FormPage(page)
-  await formPage.goTo()
-  const formName =
-    'Automated test - Playwright form ' +
-    Math.random().toString().substring(0, 10)
-
-  await formPage.enterFormName(formName)
-  await formPage.selectRadioOption('Environment Agency')
-  await formPage.fillTeamDetails('Team A', 'test@test.gov.uk')
-
   // Verify T&C shows as 'Incomplete' on the overview page
+  await expect(page).toHaveURL(newForm.overviewUrl)
   const incompleteLink = page.getByRole('link', { name: 'Incomplete' })
   await expect(incompleteLink).toBeVisible()
 
@@ -35,32 +28,22 @@ test('1.6.1 - should navigate to terms and conditions page and agree', async ({
   await termsAndConditionsPage.clickSaveAndContinue()
 
   // Verify redirected back to overview with success notification
-  await page.waitForURL('**/library/**')
+  await expect(page).toHaveURL(newForm.overviewUrl)
   await expect(
     page.getByLabel('Success').getByText('Terms and conditions accepted')
   ).toBeVisible()
 
   // Verify T&C now shows as 'Agreed'
-  await expect(page.getByText('Agreed')).toBeVisible()
+  await expect(page.getByText('Agreed', { exact: true })).toBeVisible()
 })
 
 test('1.6.2 - should show validation error when checkbox is not checked', async ({
-  page
+  page,
+  newForm
 }) => {
-  // Create a form
-  const formPage = new FormPage(page)
-  await formPage.goTo()
-  const formName =
-    'Automated test - Playwright form ' +
-    Math.random().toString().substring(0, 10)
-
-  await formPage.enterFormName(formName)
-  await formPage.selectRadioOption('Environment Agency')
-  await formPage.fillTeamDetails('Team A', 'test@test.gov.uk')
-
   // Navigate to T&C page
-  const incompleteLink = page.getByRole('link', { name: 'Incomplete' })
-  await incompleteLink.click()
+  await expect(page).toHaveURL(newForm.overviewUrl)
+  await page.getByRole('link', { name: 'Incomplete' }).click()
   await page.waitForURL('**/edit/terms-and-conditions')
 
   // Submit without checking the checkbox
@@ -75,146 +58,52 @@ test('1.6.2 - should show validation error when checkbox is not checked', async 
   ).toBeVisible()
 })
 
-test('1.6.3 - should cancel and return to form overview', async ({ page }) => {
-  // Create a form
-  const formPage = new FormPage(page)
-  await formPage.goTo()
-  const formName =
-    'Automated test - Playwright form ' +
-    Math.random().toString().substring(0, 10)
-
-  await formPage.enterFormName(formName)
-  await formPage.selectRadioOption('Environment Agency')
-  await formPage.fillTeamDetails('Team A', 'test@test.gov.uk')
-
+test('1.6.3 - should cancel and return to form overview', async ({
+  page,
+  newForm
+}) => {
   // Navigate to T&C page
-  const incompleteLink = page.getByRole('link', { name: 'Incomplete' })
-  await incompleteLink.click()
+  await expect(page).toHaveURL(newForm.overviewUrl)
+  await page.getByRole('link', { name: 'Incomplete' }).click()
   await page.waitForURL('**/edit/terms-and-conditions')
 
   // Click cancel
   const termsAndConditionsPage = new TermsAndConditionsPage(page)
   await termsAndConditionsPage.clickCancel()
 
-  // Verify redirected back to overview
-  await page.waitForURL('**/library/**')
-
-  // Verify T&C still shows as 'Incomplete'
+  // Verify redirected back to overview, with T&C still 'Incomplete'
+  await expect(page).toHaveURL(newForm.overviewUrl)
   await expect(page.getByRole('link', { name: 'Incomplete' })).toBeVisible()
 })
 
 test('1.6.4 - should require terms and conditions before publishing a new form', async ({
-  page
+  page,
+  formPage,
+  selectPageTypePage,
+  draftForm
 }) => {
-  test.setTimeout(120_000)
-  // Create a form with all required metadata
-  const formPage = new FormPage(page)
-  await formPage.goTo()
-  const formName =
-    'Automated test - Playwright form ' +
-    Math.random().toString().substring(0, 10)
+  test.slow()
 
-  await formPage.enterFormName(formName)
-  await formPage.selectRadioOption('Environment Agency')
-  await formPage.fillTeamDetails('Team A', 'test@test.gov.uk')
-
-  // Edit draft and add a question page
-  await formPage.editDraft()
-
-  const selectPageTypePage = new SelectPageTypePage(page)
+  // A form that has everything it needs to go live except the T&C
   await formPage.addNewPageButton.click()
   await selectPageTypePage.choosePageType('question')
   await formPage.addNewQuestionPage('What is your name?', 'Your name')
+  await fillFormDetailsForPublishing(page, draftForm.slug)
 
-  // Navigate back to overview
-  const nav = page.getByRole('navigation')
-  await nav.getByRole('link', { name: 'Overview' }).click()
-  await page.waitForURL('**/library/**')
-
-  // Fill required overview fields
-
-  // Email address for support
-  await page
-    .getByRole('link', { name: 'Enter email address for support' })
-    .click()
-  await page
-    .getByRole('textbox', { name: 'Email address' })
-    .fill('support@defra.gov.uk')
-  await page
-    .getByRole('textbox', { name: 'Response time' })
-    .fill('We aim to respond within 2 working days')
-  await page.getByRole('button', { name: 'Save and continue' }).click()
-
-  // Submission guidance
-  await page.getByRole('link', { name: 'Enter what happens next' }).click()
-  await page
-    .getByRole('textbox', {
-      name: 'What will happen after a user submits a form?'
-    })
-    .fill(
-      "We'll send you an email to let you know the outcome. You'll usually get a response within 10 working days."
+  // Publishing is refused until the T&C are agreed
+  await makeDraftLive(page, draftForm.slug)
+  await expect(
+    page.getByText(
+      'You must confirm you meet the terms and conditions before you make this form live.'
     )
-  await page.getByRole('button', { name: 'Save and continue' }).click()
+  ).toBeVisible()
 
-  // Privacy notice
-  await page.getByRole('link', { name: 'Add privacy notice' }).click()
-  const privacyNoticePage = new PrivacyNoticePage(page)
-  await privacyNoticePage.selectPrivacyNoticeType('link')
-  await privacyNoticePage.fillPrivacyNoticeUrl(
-    'https://www.gov.uk/help/privacy-notice'
-  )
-  await privacyNoticePage.clickSaveAndContinue()
+  // Agree, then publishing works
+  await page.goto(draftForm.overviewUrl)
+  await agreeToTermsAndConditions(page)
+  await expect(page.getByText('Agreed', { exact: true })).toBeVisible()
 
-  // Notification email
-  await page
-    .getByRole('link', { name: 'Enter email address', exact: true })
-    .click()
-  await page
-    .getByRole('textbox', {
-      name: 'What email address should submitted forms be sent to?'
-    })
-    .fill('submissions@defra.gov.uk')
-  await page.getByRole('button', { name: 'Save and continue' }).click()
-
-  // Phone number for support
-  await page
-    .getByRole('link', { name: 'Enter phone number for support' })
-    .click()
-  await page.getByRole('textbox', { name: 'phone' }).fill('01234 567890')
-  await page.getByRole('button', { name: 'Save and continue' }).click()
-
-  // Online contact link for support
-  await page
-    .getByRole('link', { name: 'Enter online contact link for support' })
-    .click()
-  await page
-    .getByRole('textbox', { name: 'Contact link', exact: true })
-    .fill('https://www.defra.gov.uk/contact')
-  await page
-    .getByRole('textbox', { name: 'Text to describe the contact link' })
-    .fill('Online contact form')
-  await page.getByRole('button', { name: 'Save and continue' }).click()
-  await page.waitForURL('**/library/**')
-
-  // Agree to terms and conditions
-  const incompleteLink = page.getByRole('link', { name: 'Incomplete' })
-  await incompleteLink.click()
-  await page.waitForURL('**/edit/terms-and-conditions')
-
-  const termsAndConditionsPage = new TermsAndConditionsPage(page)
-  await termsAndConditionsPage.agreeToTerms()
-  await termsAndConditionsPage.clickSaveAndContinue()
-  await page.waitForURL('**/library/**')
-
-  // Verify T&C shows as 'Agreed'
-  await expect(page.getByText('Agreed')).toBeVisible()
-
-  // Make draft live
-  await page.getByRole('button', { name: 'Make draft live' }).click()
-  await page.waitForURL('**/make-draft-live**')
-  await page.getByRole('button', { name: 'Make draft live' }).click()
-
-  // Verify form is now live
-  await page.waitForURL('**/library/**')
-  await page.getByText('Live').first().waitFor()
+  await makeDraftLive(page, draftForm.slug)
+  await expect(page).toHaveURL(draftForm.overviewUrl)
+  await expect(page.getByText('Live', { exact: true }).first()).toBeVisible()
 })

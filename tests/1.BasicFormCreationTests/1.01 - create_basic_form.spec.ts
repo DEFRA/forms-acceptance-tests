@@ -1,6 +1,7 @@
 import { FormPage } from '~/pages/FormPage.js'
 import { expect, test } from '@playwright/test'
 import { SelectPageTypePage } from '~/pages/SelectPageTypePage.js'
+import { uniqueName } from '~/tests/utils/forms.js'
 
 test('1.1.1 - should create a new form with short answer field', async ({
   page
@@ -9,9 +10,7 @@ test('1.1.1 - should create a new form with short answer field', async ({
   const formPage = new FormPage(page)
   const selectPageTypePage = new SelectPageTypePage(page)
   await formPage.goTo()
-  const formName =
-    'Automated test - Playwright form ' +
-    Math.random().toString().substring(0, 10)
+  const formName = uniqueName('Automated test - Playwright form')
 
   await formPage.enterFormName(formName, testInfo)
   await formPage.selectRadioOption('Environment Agency')
@@ -38,9 +37,7 @@ test('1.1.2 - Missing page heading error when adding second question', async ({
   const selectPageTypePage = new SelectPageTypePage(page)
 
   await formPage.goTo()
-  const formName =
-    'Automated test - Playwright form ' +
-    Math.random().toString().substring(0, 10)
+  const formName = uniqueName('Automated test - Playwright form')
 
   await formPage.enterFormName(formName)
   await formPage.selectRadioOption('Environment Agency')
@@ -69,9 +66,7 @@ test('1.1.3- Missing a page type "What kind of page do you need"', async ({
   const selectPageTypePage = new SelectPageTypePage(page)
 
   await formPage.goTo()
-  const formName =
-    'Automated test - Playwright form ' +
-    Math.random().toString().substring(0, 10)
+  const formName = uniqueName('Automated test - Playwright form')
 
   await formPage.enterFormName(formName)
   await formPage.selectRadioOption('Environment Agency')

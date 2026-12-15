@@ -1,10 +1,8 @@
-import { test, expect, type Page } from '@playwright/test'
-import { FormPage } from '~/pages/FormPage.js'
+import { type Page } from '@playwright/test'
+import { test, expect } from '~/tests/fixtures.js'
 import { AddEditPagesPage } from '~/pages/AddEditPagesPage.js'
 import { UploadPage } from '~/pages/UploadPage.js'
 import * as fs from 'node:fs'
-
-// This test assumes authentication is handled by storageState
 
 // Helper to download a form and parse JSON
 async function downloadAndParseJson(
@@ -35,22 +33,15 @@ function readAndParseJsonFile(filePath: string) {
   return json
 }
 
-test('3.2.1 - Download form as JSON (both ways)', async ({ page }) => {
-  // Create a form
-  const formPage = new FormPage(page)
+test('3.2.1 - Download form as JSON (both ways)', async ({
+  page,
+  draftForm
+}) => {
   const addEditPagesPage = new AddEditPagesPage(page)
   const uploadPage = new UploadPage(page)
 
-  await formPage.goTo()
-  const formName =
-    'Automated test - Playwright form ' +
-    Math.random().toString().substring(2, 10)
-  await formPage.enterFormName(formName)
-  await formPage.selectRadioOption('Environment Agency')
-  await formPage.fillTeamDetails('Team A', 'test@test.gov.uk')
-  await formPage.editDraft()
-
-  // Wait for Add and edit pages screen
+  // Start on the new form's Add and edit pages
+  await expect(page).toHaveURL(draftForm.pagesUrl)
   await addEditPagesPage.verifyMainHeading()
 
   // Method 1: Download from Add and edit pages
@@ -69,25 +60,16 @@ test('3.2.1 - Download form as JSON (both ways)', async ({ page }) => {
   expect(json2).toEqual(json1)
 })
 
-test('3.2.2 - Upload a form JSON file and verify', async ({ page }) => {
-  // Create a form
-  const formPage = new FormPage(page)
+test('3.2.2 - Upload a form JSON file and verify', async ({
+  page,
+  draftForm
+}) => {
   const addEditPagesPage = new AddEditPagesPage(page)
   const uploadPage = new UploadPage(page)
 
-  await formPage.goTo()
-  const formName =
-    'Automated test - Playwright form ' +
-    Math.random().toString().substring(2, 10)
-  await formPage.enterFormName(formName)
-  await formPage.selectRadioOption('Environment Agency')
-  await formPage.fillTeamDetails('Team A', 'test@test.gov.uk')
-  await formPage.editDraft()
-
-  // Wait for Add and edit pages screen
+  // Start on the new form's Add and edit pages
+  await expect(page).toHaveURL(draftForm.pagesUrl)
   await addEditPagesPage.verifyMainHeading()
-
-  // Go to Add and edit pages (assume user is already authenticated and on the right page)
 
   await addEditPagesPage.clickUploadForm()
   await uploadPage.verifyMainHeading()

@@ -1,6 +1,7 @@
 import { test } from '~/fixtures/main.js'
 import { runAccessibilityCheck } from '~/tests/2.Accessibility/accessibilityChecker.js'
 import { assertHeadingHierarchy } from '~/tests/2.Accessibility/customA11yAssertions.js'
+import { uniqueName } from '~/tests/utils/forms.js'
 
 test.describe('Accessibility - create a form with short answer field', () => {
   test(
@@ -17,9 +18,7 @@ test.describe('Accessibility - create a form with short answer field', () => {
       await assertHeadingHierarchy(page)
       await libraryPage.clickCreateForm()
 
-      const formName =
-        'Automated test - Playwright form ' +
-        Math.random().toString().substring(0, 6)
+      const formName = uniqueName('Automated test - Playwright form')
 
       await page
         .getByRole('textbox', { name: 'Enter a name for your form' })

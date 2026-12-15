@@ -1,7 +1,12 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Page, type TestInfo } from '@playwright/test'
 
-import { PrivacyNoticePage } from '~/pages/PrivacyNoticePage.js'
-import { TermsAndConditionsPage } from '~/pages/TermsAndConditionsPage.js'
+import { FormPage } from '~/pages/FormPage.js'
+import { SelectPageTypePage } from '~/pages/SelectPageTypePage.js'
+import { createDraftForm, uniqueName } from '~/tests/utils/forms.js'
+import {
+  completeFormDetailsForPublishing,
+  makeDraftLive
+} from '~/tests/utils/publish.js'
 
 /**
  * Creates a live form with the draft version deleted and returns the slug and live form URL.
@@ -12,135 +17,24 @@ import { TermsAndConditionsPage } from '~/pages/TermsAndConditionsPage.js'
  * @returns A promise that resolves to an object containing the form slug and live form URL.
  */
 async function createAndPublishForm(
-  page: Page
+  page: Page,
+  testInfo: TestInfo
 ): Promise<{ slug: string; liveFormUrl: string }> {
-  const formName =
-    'Live-only form test ' + Math.random().toString().substring(2, 10)
-
-  await page.goto('/create/title')
-  await page
-    .getByRole('textbox', { name: 'Enter a name for your form' })
-    .fill(formName)
-  await page.getByRole('button', { name: 'Continue' }).click()
-
-  // Click the second continue button on the
-  // interstitial page to proceed to the organisation page
-  await page.getByRole('button', { name: 'Continue' }).click()
-
-  await page.getByRole('radio', { name: 'Environment Agency' }).check()
-  await page.getByRole('button', { name: 'Continue' }).click()
-
-  await page.getByRole('textbox', { name: 'Name of team' }).fill('Test Team')
-  await page
-    .getByRole('textbox', { name: 'Shared team email address' })
-    .fill('test@test.gov.uk')
-  await page.getByRole('button', { name: 'Save and continue' }).click()
-
-  await page.waitForURL('**/library/**')
-  const slug = page.url().match(/\/library\/([^/?#]+)/)?.[1]
-  if (!slug) {
-    throw new Error('Could not extract form slug from URL')
-  }
+  const { slug, overviewUrl } = await createDraftForm(
+    page,
+    uniqueName('Live-only form test'),
+    testInfo
+  )
 
   // Add a question page (required to publish)
-  await page.getByRole('button', { name: 'Edit draft' }).click()
-  await page.waitForURL('**/editor-v2/pages**')
   await page.getByRole('button', { name: 'Add new page' }).click()
-  await page.getByRole('radio', { name: 'Question page' }).check()
-  await page.getByRole('button', { name: 'Save and continue' }).click()
-  await page.getByRole('radio', { name: 'Written answer' }).check()
-  await page
-    .getByRole('radio', { name: 'Short answer (a single line)' })
-    .check()
-  await page.getByRole('button', { name: 'Save and continue' }).click()
-  await page.locator('#question').fill('What is your name?')
-  await page
-    .getByRole('textbox', { name: 'Short description' })
-    .fill('Your name')
-  await page.getByRole('button', { name: 'Save and continue' }).click()
+  await new SelectPageTypePage(page).choosePageType('question')
+  await new FormPage(page).addNewQuestionPage('What is your name?', 'Your name')
 
-  // Return to form overview
-  await page
-    .getByRole('navigation')
-    .getByRole('link', { name: 'Overview' })
-    .click()
-  await page.waitForURL('**/library/**')
-
-  // Fill required fields for publishing
-  await page
-    .getByRole('link', { name: 'Enter email address for support', exact: true })
-    .click()
-  await page
-    .getByRole('textbox', { name: 'Email address' })
-    .fill('support@defra.gov.uk')
-  await page
-    .getByRole('textbox', { name: 'Response time' })
-    .fill('We aim to respond within 2 working days')
-  await page.getByRole('button', { name: 'Save and continue' }).click()
-
-  await page.getByRole('link', { name: 'Enter what happens next' }).click()
-  await page
-    .getByRole('textbox', {
-      name: 'What will happen after a user submits a form?'
-    })
-    .fill(
-      "We'll send you an email to let you know the outcome. You'll usually get a response within 10 working days."
-    )
-  await page.getByRole('button', { name: 'Save and continue' }).click()
-
-  await page.getByRole('link', { name: 'Add privacy notice' }).click()
-  const privacyNoticePage = new PrivacyNoticePage(page)
-  await privacyNoticePage.selectPrivacyNoticeType('link')
-  await privacyNoticePage.fillPrivacyNoticeUrl(
-    'https://www.gov.uk/help/privacy-notice'
-  )
-  await privacyNoticePage.clickSaveAndContinue()
-
-  await page
-    .getByRole('link', { name: 'Enter email address', exact: true })
-    .click()
-  await page
-    .getByRole('textbox', {
-      name: 'What email address should submitted forms be sent to?'
-    })
-    .fill('submissions@defra.gov.uk')
-  await page.getByRole('button', { name: 'Save and continue' }).click()
-
-  await page
-    .getByRole('link', { name: 'Enter phone number for support', exact: true })
-    .click()
-  await page.getByRole('textbox', { name: 'phone' }).fill('01234 567890')
-  await page.getByRole('button', { name: 'Save and continue' }).click()
-
-  await page
-    .getByRole('link', {
-      name: 'Enter online contact link for support',
-      exact: true
-    })
-    .click()
-  await page
-    .getByRole('textbox', { name: 'Contact link', exact: true })
-    .fill('https://www.defra.gov.uk/contact')
-  await page
-    .getByRole('textbox', { name: 'Text to describe the contact link' })
-    .fill('Online contact form')
-  await page.getByRole('button', { name: 'Save and continue' }).click()
-  await page.waitForURL('**/library/**')
-
-  // Agree to T&Cs
-  await page.getByRole('link', { name: 'Incomplete' }).click()
-  await page.waitForURL('**/edit/terms-and-conditions')
-  const termsPage = new TermsAndConditionsPage(page)
-  await termsPage.agreeToTerms()
-  await termsPage.clickSaveAndContinue()
-  await page.waitForURL('**/library/**')
-
-  // Make draft live
-  await page.getByRole('button', { name: 'Make draft live' }).click()
-  await page.waitForURL('**/make-draft-live**')
-  await page.getByRole('button', { name: 'Make draft live' }).click()
-  await page.waitForURL('**/library/**')
-  await expect(page.getByText('Live').first()).toBeVisible()
+  await completeFormDetailsForPublishing(page, slug)
+  await makeDraftLive(page, slug)
+  await expect(page).toHaveURL(overviewUrl)
+  await expect(page.getByText('Live', { exact: true }).first()).toBeVisible()
 
   // Create a new draft from the live form, then immediately delete it so the
   // form ends up in the "live only, no draft" state that these tests target
@@ -175,10 +69,10 @@ test.describe.serial('1.10 - Published form (live only, no draft)', () => {
 
   test('1.10.1 - responses page should load for a live-only form', async ({
     page
-  }) => {
+  }, testInfo) => {
     test.setTimeout(120_000)
 
-    const result = await createAndPublishForm(page)
+    const result = await createAndPublishForm(page, testInfo)
     formSlug = result.slug
     liveFormUrl = result.liveFormUrl
 
