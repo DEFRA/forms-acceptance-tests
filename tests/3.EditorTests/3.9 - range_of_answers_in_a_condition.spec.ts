@@ -1,8 +1,9 @@
-import { test, expect, Page } from '@playwright/test'
-import { FormPage } from '~/pages/FormPage.js'
-import { SelectPageTypePage } from '~/pages/SelectPageTypePage.js'
-import { SelectQuestionTypePage } from '~/pages/SelectQuestionTypePage.js'
-import { EditQuestionPage } from '~/pages/EditQuestionPage.js'
+import type { Page } from '@playwright/test'
+import { test, expect } from '~/tests/fixtures.js'
+import type { FormPage } from '~/pages/FormPage.js'
+import type { SelectPageTypePage } from '~/pages/SelectPageTypePage.js'
+import type { SelectQuestionTypePage } from '~/pages/SelectQuestionTypePage.js'
+import type { EditQuestionPage } from '~/pages/EditQuestionPage.js'
 import { EditConditionPage } from '~/pages/EditConditionPage.js'
 import { GuidancePage } from '~/pages/GuidancePage.js'
 import { PageConditionsPage } from '~/pages/PageConditionsPage.js'
@@ -250,30 +251,24 @@ async function expectOnSummary(page: Page) {
 }
 
 test.describe.serial('3.9 - Range of answers in a condition', () => {
+  test.use({ formNamePrefix: 'Range of answers in a condition' })
   let previewUrl: string
 
   test('3.9.1 - create a form with multi-answer conditions for each list question type', async ({
-    page
-  }, testInfo) => {
+    page,
+    draftForm,
+    formPage,
+    selectPageTypePage,
+    selectQuestionTypePage,
+    editQuestionPage
+  }) => {
     test.setTimeout(240_000)
 
-    const formPage = new FormPage(page)
-    const selectPageTypePage = new SelectPageTypePage(page)
-    const selectQuestionTypePage = new SelectQuestionTypePage(page)
-    const editQuestionPage = new EditQuestionPage(page)
     const editConditionPage = new EditConditionPage(page)
     const guidancePage = new GuidancePage(page)
     const pageConditionsPage = new PageConditionsPage(page)
 
-    // Create the draft form
-    await formPage.goTo()
-    const formName =
-      'Range of answers in a condition ' +
-      Math.random().toString().substring(2, 8)
-    await formPage.enterFormName(formName, testInfo)
-    await formPage.selectRadioOption('Environment Agency')
-    await formPage.fillTeamDetails('Team A', 'test@test.gov.uk')
-    await formPage.editDraft()
+    await expect(page).toHaveURL(draftForm.pagesUrl)
 
     // Add one question page per list type (pages 1-4)
     for (const spec of questionSpecs) {

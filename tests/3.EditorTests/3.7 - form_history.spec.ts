@@ -1,17 +1,18 @@
-import { test, expect } from '@playwright/test'
-import {
-  addWrittenQuestionPage,
-  createDraftFormWithDefaults
-} from '~/tests/3.EditorTests/utils.js'
+import { test, expect } from '~/tests/fixtures.js'
+import { addWrittenQuestionPage } from '~/tests/3.EditorTests/utils.js'
+
+test.use({ formNamePrefix: 'History test form' })
 
 test('should show draft edit history after adding questions across edit sessions', async ({
-  page
+  page,
+  draftForm,
+  formPage,
+  selectPageTypePage,
+  selectQuestionTypePage
 }) => {
   // History comes through the audit queue, which can be minutes behind after a
   // parallel run, so allow time for it to catch up
   test.setTimeout(240_000)
-  const { formName, formPage, selectPageTypePage, selectQuestionTypePage } =
-    await createDraftFormWithDefaults(page, 'History test form')
 
   // First edit session: add 2 questions.
   await addWrittenQuestionPage(
@@ -67,7 +68,7 @@ test('should show draft edit history after adding questions across edit sessions
   const historyText = await page.locator('main').innerText()
   expect(historyText).toMatch(/Form created/)
   expect(historyText).toMatch(/Draft edited|Edited the draft form/)
-  expect(historyText).toContain(`Created a new form named '${formName}'`)
+  expect(historyText).toContain(`Created a new form named '${draftForm.name}'`)
 
   // overview page
   await page.getByRole('link', { name: 'Back to form overview' }).click()

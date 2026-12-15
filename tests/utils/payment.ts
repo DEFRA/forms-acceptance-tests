@@ -1,9 +1,13 @@
-import { expect, type Page } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
 
 import { FormPage } from '~/pages/FormPage.js'
 import { SelectPageTypePage } from '~/pages/SelectPageTypePage.js'
 import { SelectQuestionTypePage } from '~/pages/SelectQuestionTypePage.js'
 import { createAdminAccessToken } from '~/tests/utils/auth.js'
+import {
+  createDraftForm as createSharedDraftForm,
+  uniqueName
+} from '~/tests/utils/forms.js'
 
 /** The value the designer shows in an API key field once a key is stored */
 export const MASKED_KEY = '*'.repeat(40)
@@ -37,23 +41,11 @@ export type PaymentDetails = {
  * "Add and edit pages" URL.
  */
 export async function createDraftForm(page: Page, prefix: string) {
-  const formPage = new FormPage(page)
-  await formPage.goTo()
-
-  await formPage.enterFormName(
-    `${prefix} ${Math.random().toString().substring(2, 10)}`
+  const { slug, pagesUrl } = await createSharedDraftForm(
+    page,
+    uniqueName(prefix),
+    test.info()
   )
-  await formPage.selectRadioOption('Environment Agency')
-  await formPage.fillTeamDetails('Team A', 'test@test.gov.uk')
-  await formPage.editDraft()
-  await page.waitForURL('**/editor-v2/pages**')
-
-  const pagesUrl = page.url()
-  const slug = /\/library\/([^/?#]+)/.exec(pagesUrl)?.[1]
-  if (!slug) {
-    throw new Error('Could not extract form slug from URL')
-  }
-
   return { slug, pagesUrl }
 }
 

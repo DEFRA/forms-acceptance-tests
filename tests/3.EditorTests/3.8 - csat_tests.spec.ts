@@ -1,13 +1,17 @@
-import { expect, Page, test } from '@playwright/test'
-import {
-  addWrittenQuestionPage,
-  createDraftFormWithDefaults
-} from '~/tests/3.EditorTests/utils.js'
+import type { Page } from '@playwright/test'
+import { expect, test } from '~/tests/fixtures.js'
+import type { FormPage } from '~/pages/FormPage.js'
+import type { SelectPageTypePage } from '~/pages/SelectPageTypePage.js'
+import type { SelectQuestionTypePage } from '~/pages/SelectQuestionTypePage.js'
+import { addWrittenQuestionPage } from '~/tests/3.EditorTests/utils.js'
 
-async function createDraftWithTwoQuestions(page: Page) {
-  const { formPage, selectPageTypePage, selectQuestionTypePage } =
-    await createDraftFormWithDefaults(page, 'CSAT feedback toggle')
+test.use({ formNamePrefix: 'CSAT feedback toggle' })
 
+async function addTwoQuestions(
+  formPage: FormPage,
+  selectPageTypePage: SelectPageTypePage,
+  selectQuestionTypePage: SelectQuestionTypePage
+) {
   await addWrittenQuestionPage(
     formPage,
     selectPageTypePage,
@@ -65,13 +69,16 @@ async function submitPreviewForm(page: Page, previewUrl: string) {
 }
 
 test('should not redirect to GOV.UK feedback page when "Remove GOV.UK feedback page" is checked', async ({
-  page
-}: {
-  page: Page
+  page,
+  draftForm,
+  formPage,
+  selectPageTypePage,
+  selectQuestionTypePage
 }) => {
   // Long test: near the 15 s default on a laptop, over it on the CI runner
   test.slow()
-  await createDraftWithTwoQuestions(page)
+  await expect(page).toHaveURL(draftForm.pagesUrl)
+  await addTwoQuestions(formPage, selectPageTypePage, selectQuestionTypePage)
   await openUserFeedbackSettings(page)
 
   await page
@@ -90,11 +97,16 @@ test('should not redirect to GOV.UK feedback page when "Remove GOV.UK feedback p
 })
 
 test('should redirect to GOV.UK feedback page when "Remove GOV.UK feedback page" is unchecked (default)', async ({
-  page
+  page,
+  draftForm,
+  formPage,
+  selectPageTypePage,
+  selectQuestionTypePage
 }) => {
   test.setTimeout(180_000)
 
-  await createDraftWithTwoQuestions(page)
+  await expect(page).toHaveURL(draftForm.pagesUrl)
+  await addTwoQuestions(formPage, selectPageTypePage, selectQuestionTypePage)
   await openUserFeedbackSettings(page)
 
   const removeFeedbackCheckbox = page.getByRole('checkbox', {

@@ -1,63 +1,9 @@
-import { test as baseTest, expect } from '@playwright/test'
-import { FormPage } from '~/pages/FormPage.js'
-import { SelectPageTypePage } from '~/pages/SelectPageTypePage.js'
-import { SelectQuestionTypePage } from '~/pages/SelectQuestionTypePage.js'
-import { PageOverview } from '~/pages/PageOverview.js'
+import { test, expect } from '~/tests/fixtures.js'
 import { faker } from '@faker-js/faker/locale/en'
-import { EditQuestionPage } from '~/pages/EditQuestionPage.js'
-import { GuidancePage } from '~/pages/GuidancePage.js'
 
-// Declare the types of your fixtures
-type MyFixtures = {
-  formPage: FormPage
-  selectPageTypePage: SelectPageTypePage
-  selectQuestionTypePage: SelectQuestionTypePage
-  pageOverview: PageOverview
-  editQuestionPage: EditQuestionPage
-  guidancePage: GuidancePage
-}
-
-// Rename the extended test object to avoid conflicts
-const test = baseTest.extend<MyFixtures>({
-  formPage: async ({ page }, use, testInfo) => {
-    const formPage = new FormPage(page) // Initialize FormPage using the page object
-    await formPage.goTo()
-    const formName =
-      'Automated test - Playwright form ' +
-      Math.random().toString().substring(0, 10)
-    await formPage.enterFormName(formName, testInfo)
-    await formPage.selectRadioOption('Environment Agency')
-    await formPage.fillTeamDetails('Team A', 'test@test.gov.uk')
-
-    // Edit draft
-    await formPage.editDraft()
-
-    await use(formPage) // Provide the fixture for use in tests
-  },
-
-  selectPageTypePage: async ({ page }, use) => {
-    const selectPageTypePage = new SelectPageTypePage(page) // Initialize SelectPageTypePage
-    await use(selectPageTypePage) // Provide the fixture for use in tests
-  },
-
-  selectQuestionTypePage: async ({ page }, use) => {
-    const selectQuestionTypePage = new SelectQuestionTypePage(page) // Initialize SelectQuestionTypePage
-    await use(selectQuestionTypePage) // Provide the fixture for use in tests
-  },
-
-  pageOverview: async ({ page }, use) => {
-    const pageOverview = new PageOverview(page) // Initialize PageOverview
-    await use(pageOverview) // Provide the fixture for use in tests
-  },
-
-  editQuestionPage: async ({ page }, use) => {
-    const editQuestionPage = new EditQuestionPage(page)
-    await use(editQuestionPage)
-  },
-  guidancePage: async ({ page }, use) => {
-    const guidancePage = new GuidancePage(page)
-    await use(guidancePage)
-  }
+// Every test starts on a new draft form
+test.beforeEach(async ({ page, draftForm }) => {
+  await expect(page).toHaveURL(draftForm.pagesUrl)
 })
 
 test('1.2.1 - should create a new form with short answer field', async ({

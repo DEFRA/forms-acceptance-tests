@@ -1,51 +1,8 @@
-import { test as baseTest, expect } from '@playwright/test'
-import { FormPage } from '~/pages/FormPage.js'
-import { SelectPageTypePage } from '~/pages/SelectPageTypePage.js'
-import { SelectQuestionTypePage } from '~/pages/SelectQuestionTypePage.js'
-import { PageOverview } from '~/pages/PageOverview.js'
-import { EditQuestionPage } from '~/pages/EditQuestionPage.js'
+import { test, expect } from '~/tests/fixtures.js'
 
-type MyFixtures = {
-  formPage: FormPage
-  selectPageTypePage: SelectPageTypePage
-  selectQuestionTypePage: SelectQuestionTypePage
-  pageOverview: PageOverview
-  editQuestionPage: EditQuestionPage
-}
-
-const test = baseTest.extend<MyFixtures>({
-  formPage: async ({ page }, use) => {
-    const formPage = new FormPage(page)
-    await formPage.goTo()
-    const formName =
-      'Automated test - Playwright form ' +
-      Math.random().toString().substring(0, 10)
-    await formPage.enterFormName(formName)
-    await formPage.selectRadioOption('Environment Agency')
-    await formPage.fillTeamDetails('Team A', 'test@test.gov.uk')
-    await formPage.editDraft()
-    await use(formPage)
-  },
-
-  selectPageTypePage: async ({ page }, use) => {
-    const selectPageTypePage = new SelectPageTypePage(page)
-    await use(selectPageTypePage)
-  },
-
-  selectQuestionTypePage: async ({ page }, use) => {
-    const selectQuestionTypePage = new SelectQuestionTypePage(page)
-    await use(selectQuestionTypePage)
-  },
-
-  pageOverview: async ({ page }, use) => {
-    const pageOverview = new PageOverview(page)
-    await use(pageOverview)
-  },
-
-  editQuestionPage: async ({ page }, use) => {
-    const editQuestionPage = new EditQuestionPage(page)
-    await use(editQuestionPage)
-  }
+// Every test starts on a new draft form
+test.beforeEach(async ({ page, draftForm }) => {
+  await expect(page).toHaveURL(draftForm.pagesUrl)
 })
 
 test('1.12 - short answer additional settings persist (min/max/regex/classes)', async ({

@@ -1,10 +1,11 @@
-import { expect, type Page, test } from '@playwright/test'
+import type { Page } from '@playwright/test'
+import { expect, test } from '~/tests/fixtures.js'
 import { fileURLToPath } from 'node:url'
 
-import { FormPage } from '~/pages/FormPage.js'
+import type { FormPage } from '~/pages/FormPage.js'
 import { PrivacyNoticePage } from '~/pages/PrivacyNoticePage.js'
-import { SelectPageTypePage } from '~/pages/SelectPageTypePage.js'
-import { SelectQuestionTypePage } from '~/pages/SelectQuestionTypePage.js'
+import type { SelectPageTypePage } from '~/pages/SelectPageTypePage.js'
+import type { SelectQuestionTypePage } from '~/pages/SelectQuestionTypePage.js'
 import { TermsAndConditionsPage } from '~/pages/TermsAndConditionsPage.js'
 import { createAdminAccessToken } from '~/tests/utils/auth.js'
 
@@ -480,22 +481,18 @@ async function downloadFileFromDesigner(
   expect(downloadedFileBuffer.length).toBeGreaterThan(0)
 }
 
+test.use({ formNamePrefix: 'File upload test' })
+
 test('1.7.1 - should create, publish and submit a form with supporting evidence and download the file', async ({
   page,
-  browser
+  browser,
+  draftForm,
+  formPage,
+  selectPageTypePage,
+  selectQuestionTypePage
 }, testInfo) => {
   test.setTimeout(180_000)
-  const formPage = new FormPage(page)
-  const selectPageTypePage = new SelectPageTypePage(page)
-  const selectQuestionTypePage = new SelectQuestionTypePage(page)
-  const formName =
-    'File upload test ' + Math.random().toString().substring(2, 10)
-
-  await formPage.goTo()
-  await formPage.enterFormName(formName)
-  await formPage.selectRadioOption('Environment Agency')
-  await formPage.fillTeamDetails('Team A', 'test@test.gov.uk')
-  await formPage.editDraft()
+  await expect(page).toHaveURL(draftForm.pagesUrl)
 
   await addWrittenAnswerPage(
     formPage,
