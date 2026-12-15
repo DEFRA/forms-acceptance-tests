@@ -1,4 +1,4 @@
-import { Page, Locator } from '@playwright/test'
+import { expect, Page, Locator } from '@playwright/test'
 import { BasePage } from '~/pages/BasePage.js'
 
 export class EditQuestionPage extends BasePage {
@@ -254,10 +254,13 @@ export class EditQuestionPage extends BasePage {
       // Use fill() directly rather than click() then fill() — fill focuses and types reliably
       await this.itemTextBox.fill(item, { timeout: 5000 })
 
-      // Click save and wait for the form to update
+      // Save reloads the page: wait for the item box to close and the item
+      // to be listed before adding the next one
       await this.saveItemButton.click()
-
-      await this.waitForNetworkIdle()
+      await expect(this.itemTextBox).toBeHidden()
+      await expect(
+        this.page.getByText(item, { exact: true }).first()
+      ).toBeVisible()
     }
   }
 }

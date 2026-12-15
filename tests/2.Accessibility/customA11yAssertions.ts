@@ -1,4 +1,5 @@
 import { expect, Page } from '@playwright/test'
+import { getHref } from '~/tests/utils/links.js'
 
 export type HeadingHierarchyOptions = {
   scopeSelector?: string
@@ -34,14 +35,9 @@ export async function assertSkipLinkWorks(page: Page): Promise<void> {
   const skipLink = page.locator('a.govuk-skip-link[href^="#"]').first()
   await expect(skipLink, 'Skip link is missing').toHaveCount(1)
 
-  const href = await skipLink.getAttribute('href')
-  expect(href, 'Skip link href is missing').toBeTruthy()
-  expect(
-    href?.startsWith('#'),
-    'Skip link href must target an in-page id'
-  ).toBe(true)
-
-  const targetId = href!.slice(1)
+  // The locator only matches in-page links, so the href starts with #
+  const href = await getHref(skipLink)
+  const targetId = href.slice(1)
   const target = page.locator(`[id="${targetId}"]`).first()
   await expect(
     target,

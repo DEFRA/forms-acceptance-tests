@@ -98,21 +98,20 @@ test.describe('Accessibility - full form creation and publish journey', () => {
       await nav.getByRole('link', { name: 'Overview' }).click()
       await page.waitForURL('**/library/**')
 
-      await test.step(' Form Overview – fill required fields', async () => {
+      await test.step('Form Overview – fill required fields', async () => {
         await page
           .getByRole('link', { name: 'Enter email address for support' })
           .click()
         await runAccessibilityCheck(page, testInfo, 'edit-contact-email')
 
-        await test.step('Fill form publish overview fields', async () => {
-          await page
-            .getByRole('textbox', { name: 'Email address' })
-            .fill('support@defra.gov.uk')
-          await page
-            .getByRole('textbox', { name: 'Response time' })
-            .fill('We aim to respond within 2 working days')
-          await page.getByRole('button', { name: 'Save and continue' }).click()
-        })
+        // Fill form publish overview fields
+        await page
+          .getByRole('textbox', { name: 'Email address' })
+          .fill('support@defra.gov.uk')
+        await page
+          .getByRole('textbox', { name: 'Response time' })
+          .fill('We aim to respond within 2 working days')
+        await page.getByRole('button', { name: 'Save and continue' }).click()
 
         // Step 11b – Submission guidance (what happens next)
         await page
@@ -191,6 +190,7 @@ test.describe('Accessibility - full form creation and publish journey', () => {
           'form-overview-all-complete'
         )
       })
+
       // ── Step 13: Make draft live – confirmation page ───────────
       await page.getByRole('button', { name: 'Make draft live' }).click()
       await page.waitForURL('**/make-draft-live**')

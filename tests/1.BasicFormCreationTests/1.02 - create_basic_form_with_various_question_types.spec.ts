@@ -1,4 +1,5 @@
 import { test, expect } from '~/tests/fixtures.js'
+import { getPaymentTestApiKey } from '~/tests/utils/payment.js'
 import { faker } from '@faker-js/faker/locale/en'
 
 // Every test starts on a new draft form
@@ -274,12 +275,7 @@ test('1.2.10 - should create a new form with a payment field', async ({
   // Configure the payment
   await formPage.paymentAmountInput.fill('15.75')
   await formPage.paymentDescriptionInput.fill('Licence fee payment')
-  const paymentApiKey = process.env.PAYMENT_TEST_API_KEY
-  if (!paymentApiKey)
-    throw new Error(
-      'PAYMENT_TEST_API_KEY environment variable is required for payment tests'
-    )
-  await formPage.paymentTestApiKey.fill(paymentApiKey)
+  await formPage.paymentTestApiKey.fill(getPaymentTestApiKey())
   await formPage.saveAndContinueButton.click()
 
   // Verify success banner

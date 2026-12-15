@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test'
 import { test, expect } from '~/tests/fixtures.js'
+import { getPreviewUrl } from '~/tests/utils/preview.js'
 import type { FormPage } from '~/pages/FormPage.js'
 import type { SelectPageTypePage } from '~/pages/SelectPageTypePage.js'
 import type { SelectQuestionTypePage } from '~/pages/SelectQuestionTypePage.js'
@@ -168,17 +169,6 @@ async function addGuidancePageWithCondition(
   await guidancePage.manageConditions()
   await pageConditionsPage.addExistingCondition(spec.conditionName)
   await pageConditionsPage.assertConditionApplied(spec.conditionName)
-}
-
-async function getPreviewUrl(page: Page): Promise<string> {
-  const base = page.url().split('/editor-v2')[0]
-  await page.goto(base)
-  const previewUrl = await page
-    .locator('dt:has-text("Preview link") + dd a')
-    .first()
-    .getAttribute('href')
-  expect(previewUrl).toBeTruthy()
-  return previewUrl as string
 }
 
 interface RunnerAnswers {

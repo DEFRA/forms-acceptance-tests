@@ -162,6 +162,8 @@ test.describe('Accessibility - heading hierarchy and accessibility checks across
             })
             .check()
 
+          // Only some question types have a subtype to pick
+          // eslint-disable-next-line playwright/no-conditional-in-test
           if (scenario.subtypeName) {
             await page
               .getByRole('radio', { name: scenario.subtypeName, exact: true })

@@ -45,12 +45,12 @@ export class SubmissionPage {
 
   async verifySummaryCount(count: number) {
     const summaries = this.page.locator('dl.govuk-summary-list')
-    await expect(await summaries.count()).toBe(count)
+    await expect(summaries).toHaveCount(count)
   }
 
   async verifyRepeaterSummaryCount(count: number) {
     const summaries = this.page.locator('div.govuk-summary-card')
-    await expect(await summaries.count()).toBe(count)
+    await expect(summaries).toHaveCount(count)
   }
 
   async verifyMapReviewLinkCount(count: number) {
@@ -60,7 +60,7 @@ export class SubmissionPage {
         hasText: 'Review map'
       }
     )
-    await expect(await links.count()).toBe(count)
+    await expect(links).toHaveCount(count)
   }
 
   async verifyFilesDownloadLinkCount(count: number) {
@@ -70,6 +70,6 @@ export class SubmissionPage {
         hasText: 'Download files'
       }
     )
-    await expect(await links.count()).toBe(count)
+    await expect(links).toHaveCount(count)
   }
 }

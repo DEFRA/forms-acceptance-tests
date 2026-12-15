@@ -180,6 +180,7 @@ test.describe('1.23 - Payment API keys: pending live key', () => {
       "Enter the live API key in the correct format. It must start with 'api_live_'"
     )
   })
+
   test('1.23.10 - clearing the pending live key and saving removes it', async ({
     page
   }) => {

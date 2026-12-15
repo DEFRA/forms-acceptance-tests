@@ -17,7 +17,6 @@ test('1.5.1 - ensure the confirmation email checkbox exists and works as expecte
   formPage
 }) => {
   await expect(page).toHaveURL(draftForm.pagesUrl)
-  await page.waitForLoadState('networkidle')
 
   // Check the summary page controller
   // (should be SummaryPageWithConfirmationEmailController to indicate confirmation emails are enabled)
@@ -58,7 +57,7 @@ test('1.5.1 - ensure the confirmation email checkbox exists and works as expecte
 
   // Check the email status has changed
   await expect(formPage.confirmationEmailsLink).toBeVisible()
-  await expect(emailStatusOn).not.toBeVisible()
+  await expect(emailStatusOn).toBeHidden()
 
   // Check the summary page controller
   // (should be SummaryPageController to indicate confirmation emails are disabled)
@@ -78,7 +77,6 @@ test('1.5.2 - ensure the reference checkbox exists and works as expected', async
   formPage
 }) => {
   await expect(page).toHaveURL(draftForm.pagesUrl)
-  await page.waitForLoadState('networkidle')
 
   // Edit the 'check your answers' page
   await formPage.goToPages()
@@ -111,7 +109,7 @@ test('1.5.2 - ensure the reference checkbox exists and works as expected', async
 
   // Check the reference number status has changed
   await expect(formPage.referenceNumberLink).toBeVisible()
-  await expect(referenceNumberStatus).not.toBeVisible()
+  await expect(referenceNumberStatus).toBeHidden()
 })
 
 /**

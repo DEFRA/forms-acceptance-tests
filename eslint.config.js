@@ -10,8 +10,8 @@ import playwright from 'eslint-plugin-playwright'
 // Playwright's recommended rules, all as warnings for now. Raise a rule to an
 // error once the suite has no warnings for it
 const playwrightRecommended = playwright.configs['flat/recommended']
-const playwrightWarnings = Object.fromEntries(
-  Object.keys(playwrightRecommended.rules).map((rule) => [rule, 'warn'])
+const playwrightErrors = Object.fromEntries(
+  Object.keys(playwrightRecommended.rules).map((rule) => [rule, 'error'])
 )
 
 export default [
@@ -71,10 +71,12 @@ export default [
     ...playwrightRecommended,
     files: ['tests/**/*.ts', 'pages/**/*.ts', '*.ts'],
     rules: {
-      ...playwrightWarnings,
+      ...playwrightErrors,
+      // Reports this.pageHeadingInput.fill() and the like as page methods
+      'playwright/prefer-locator': 'off',
       // Helpers named like these assert, so a test that calls one has a check
       'playwright/expect-expect': [
-        'warn',
+        'error',
         {
           assertFunctionPatterns: [
             '^verify',
