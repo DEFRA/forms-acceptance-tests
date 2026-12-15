@@ -1,5 +1,6 @@
 import { test } from '~/fixtures/main.js'
 import { runAccessibilityCheck } from './accessibilityChecker.js'
+import { uniqueName } from '~/tests/utils/forms.js'
 
 test.describe('Accessibility - full form creation and publish journey', () => {
   test(
@@ -10,8 +11,7 @@ test.describe('Accessibility - full form creation and publish journey', () => {
       const { libraryPage } = app
       const { page } = libraryPage
 
-      const formName =
-        'A11y publish test ' + Math.random().toString().substring(2, 8)
+      const formName = uniqueName('A11y publish test')
 
       // Step 1
       await libraryPage.goto()

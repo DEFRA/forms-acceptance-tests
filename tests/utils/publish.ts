@@ -12,6 +12,15 @@ export async function completeFormDetailsForPublishing(
   page: Page,
   slug: string
 ) {
+  await fillFormDetailsForPublishing(page, slug)
+  await agreeToTermsAndConditions(page)
+}
+
+/**
+ * Fills in the form details "Make draft live" needs, except the terms and
+ * conditions. Leaves the browser on the form overview.
+ */
+export async function fillFormDetailsForPublishing(page: Page, slug: string) {
   await page.goto(`/library/${slug}`)
 
   await page
@@ -51,7 +60,13 @@ export async function completeFormDetailsForPublishing(
     .fill('submissions@defra.gov.uk')
   await page.getByRole('button', { name: 'Save and continue' }).click()
   await page.waitForURL('**/library/**')
+}
 
+/**
+ * Agrees to the terms and conditions from the form overview, and returns to
+ * the overview.
+ */
+export async function agreeToTermsAndConditions(page: Page) {
   await page.getByRole('link', { name: 'Incomplete' }).click()
   await page.waitForURL('**/edit/terms-and-conditions')
   const termsPage = new TermsAndConditionsPage(page)

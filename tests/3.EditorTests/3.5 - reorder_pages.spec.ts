@@ -1,8 +1,7 @@
-import { test, expect } from '@playwright/test'
-import { FormPage } from '~/pages/FormPage.js'
-import { SelectPageTypePage } from '~/pages/SelectPageTypePage.js'
-import { SelectQuestionTypePage } from '~/pages/SelectQuestionTypePage.js'
-import { PageOverview } from '~/pages/PageOverview.js'
+import { test, expect } from '~/tests/fixtures.js'
+import type { FormPage } from '~/pages/FormPage.js'
+import type { SelectPageTypePage } from '~/pages/SelectPageTypePage.js'
+import type { SelectQuestionTypePage } from '~/pages/SelectQuestionTypePage.js'
 import { ReOrderPages } from '~/pages/ReOrderPages.js'
 
 // Helper to add a page with a specific question type
@@ -35,22 +34,18 @@ async function addPage(
   await formPage.clickBackToAddEditPages()
 }
 
-test('should allow re-ordering of pages and display Save button', async ({
-  page
-}) => {
-  const formPage = new FormPage(page)
-  const selectPageTypePage = new SelectPageTypePage(page)
-  const selectQuestionTypePage = new SelectQuestionTypePage(page)
-  const pageOverview = new PageOverview(page)
+test.use({ formNamePrefix: 'Reorder Test Form' })
 
-  // Step 1: Create a form
-  await formPage.goTo()
-  const formName =
-    'Reorder Test Form ' + Math.random().toString().substring(0, 8)
-  await formPage.enterFormName(formName)
-  await formPage.selectRadioOption('Environment Agency')
-  await formPage.fillTeamDetails('Team A', 'test@test.gov.uk')
-  await formPage.editDraft()
+test('should allow re-ordering of pages and display Save button', async ({
+  page,
+  formPage,
+  selectPageTypePage,
+  selectQuestionTypePage,
+  pageOverview,
+  draftForm
+}) => {
+  // Step 1: Start on a new form's Add and edit pages
+  await expect(page).toHaveURL(draftForm.pagesUrl)
 
   // Step 2: Add 4 pages with mixture of component types
   await addPage(

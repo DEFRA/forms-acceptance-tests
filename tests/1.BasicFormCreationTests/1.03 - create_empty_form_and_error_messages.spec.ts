@@ -1,15 +1,14 @@
 import { test, expect } from '@playwright/test'
 import { LibraryPage } from '~/pages/LibraryPage.js'
 import { FormPage } from '~/pages/FormPage.js'
+import { uniqueName } from '~/tests/utils/forms.js'
 
 test('1.3.1 - should create a new form with valid data', async ({ page }) => {
   // create a form
   const formPage = new FormPage(page)
 
   await formPage.goTo()
-  const formName =
-    'Automated test - Playwright form ' +
-    Math.random().toString().substring(0, 10)
+  const formName = uniqueName('Automated test - Playwright form')
 
   await formPage.enterFormName(formName)
   await formPage.selectRadioOption('Environment Agency')
@@ -48,9 +47,7 @@ test('1.3.3 - should display error for missing email address', async ({
   await libraryPage.clickCreateForm()
 
   // Fill form details
-  const formName =
-    'Automated test - Playwright form ' +
-    Math.random().toString().substring(0, 12)
+  const formName = uniqueName('Automated test - Playwright form')
   await formPage.enterFormName(formName)
   await formPage.selectRadioOption('Defra')
   await formPage.fillTeamDetails('Team A', '')
@@ -83,9 +80,7 @@ test('1.3.3 - should display error for missing email address', async ({
       await libraryPage.clickCreateForm()
 
       // Fill form details
-      const formName =
-        'Automated test - Playwright form ' +
-        +Math.random().toString().substring(0, 10)
+      const formName = uniqueName('Automated test - Playwright form')
 
       await formPage.enterFormName(formName)
       await formPage.selectRadioOption('Defra')
@@ -112,9 +107,7 @@ test('1.3.5 - should display error for missing Lead Organisation', async ({
   await libraryPage.clickCreateForm()
 
   // Fill form details
-  const formName =
-    'Automated test - Playwright form ' +
-    +Math.random().toString().substring(0, 10)
+  const formName = uniqueName('Automated test - Playwright form')
 
   await formPage.enterFormName(formName)
   await formPage.clickContinueBtn()

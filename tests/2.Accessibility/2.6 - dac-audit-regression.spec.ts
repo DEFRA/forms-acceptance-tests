@@ -7,6 +7,7 @@ import {
   assertSkipLinkWorks
 } from './customA11yAssertions.js'
 import { DESIGNER_BASE_URL } from './constants.js'
+import { uniqueName } from '~/tests/utils/forms.js'
 
 test.describe('Accessibility - DAC audit regression coverage', () => {
   test(
@@ -39,7 +40,7 @@ test.describe('Accessibility - DAC audit regression coverage', () => {
       await libraryPage.goto()
       await libraryPage.clickCreateForm()
 
-      const formName = `DAC regression ${Math.random().toString(36).slice(2, 8)}`
+      const formName = uniqueName('DAC regression')
 
       await page
         .getByRole('textbox', { name: 'Enter a name for your form' })

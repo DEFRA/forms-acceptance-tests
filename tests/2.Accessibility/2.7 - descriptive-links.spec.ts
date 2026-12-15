@@ -1,5 +1,6 @@
 import { test } from '~/fixtures/main.js'
 import { assertActionLinksHaveHiddenContext } from '~/tests/2.Accessibility/customA11yAssertions.js'
+import { uniqueName } from '~/tests/utils/forms.js'
 
 test.describe('Accessibility - descriptive action links', () => {
   test(
@@ -10,7 +11,7 @@ test.describe('Accessibility - descriptive action links', () => {
 
       const { libraryPage } = app
       const { page } = libraryPage
-      const formName = `A11y descriptive links ${Math.random().toString().slice(2, 8)}`
+      const formName = uniqueName('A11y descriptive links')
 
       await libraryPage.goto()
       await assertActionLinksHaveHiddenContext(page, 'Forms library')

@@ -2,6 +2,7 @@ import { expect } from '@playwright/test'
 import { test } from '~/fixtures/main.js'
 import { assertHeadingHierarchy } from '~/tests/2.Accessibility/customA11yAssertions.js'
 import { runAccessibilityCheck } from '~/tests/2.Accessibility/accessibilityChecker.js'
+import { uniqueName } from '~/tests/utils/forms.js'
 
 type QuestionTypeScenario = {
   label: string
@@ -118,7 +119,7 @@ test.describe('Accessibility - heading hierarchy and accessibility checks across
       const { libraryPage } = app
       const { page } = libraryPage
 
-      const formName = `A11y heading hierarchy ${Math.random().toString(36).slice(2, 8)}`
+      const formName = uniqueName('A11y heading hierarchy')
 
       await libraryPage.goto()
       await libraryPage.clickCreateForm()

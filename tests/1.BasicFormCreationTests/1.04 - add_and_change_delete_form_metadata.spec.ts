@@ -1,27 +1,18 @@
-import { test, expect } from '@playwright/test'
-import { FormPage } from '~/pages/FormPage.js'
+import { test, expect } from '~/tests/fixtures.js'
 import { LibraryPage } from '~/pages/LibraryPage.js'
-import { faker } from '@faker-js/faker'
 import { PrivacyNoticePage } from '~/pages/PrivacyNoticePage.js'
 import { TeamDetailsPage } from '~/pages/TeamDetailsPage.js'
 
-// This test will create a form, expand it, add 'Submitted forms sent to', and then delete the form
+// Each test starts on the overview of a new form and changes its details
 
-// New test: enter an email address by clicking on text 'Enter email address'
+test.beforeEach(async ({ page, newForm }) => {
+  await expect(page).toHaveURL(newForm.overviewUrl)
+})
+
 test('1.4.1 - should add an email address for form submissions', async ({
-  page
+  page,
+  formPage
 }) => {
-  // create a form
-  const formPage = new FormPage(page)
-  await formPage.goTo()
-  const formName =
-    'Automated test - Playwright form ' +
-    Math.random().toString().substring(0, 10)
-
-  await formPage.enterFormName(formName)
-  await formPage.selectRadioOption('Environment Agency')
-  await formPage.fillTeamDetails('Team A', 'test@test.gov.uk')
-
   const submissionsEmail = 'submissions@test.gmail.com'
   await formPage.enterEmailAddressLink.click()
 
@@ -29,7 +20,6 @@ test('1.4.1 - should add an email address for form submissions', async ({
   const emailInput = page.getByRole('textbox', { name: /email address/i })
   await emailInput.fill(submissionsEmail)
   await formPage.saveAndContinueButton.click()
-  await page.waitForLoadState('networkidle')
 
   // Verify the email was entered (e.g., appears on the page or in a summary)
   await formPage.verifySuccessBannerEmailUpdated()
@@ -37,26 +27,15 @@ test('1.4.1 - should add an email address for form submissions', async ({
 })
 
 test('1.4.2 - should update email address for form submissions', async ({
-  page
+  page,
+  formPage
 }) => {
-  // create a form
-  const formPage = new FormPage(page)
-  await formPage.goTo()
-  const formName =
-    'Automated test - Playwright form ' +
-    Math.random().toString().substring(0, 10)
-
-  await formPage.enterFormName(formName)
-  await formPage.selectRadioOption('Environment Agency')
-  await formPage.fillTeamDetails('Team A', 'test@test.gov.uk')
-
   const submissionsEmail = 'submissions@test.gov.uk'
   await formPage.enterEmailAddressLink.click()
 
   const emailInput = page.getByRole('textbox', { name: /email address/i })
   await emailInput.fill(submissionsEmail)
   await formPage.saveAndContinueButton.click()
-  await page.waitForLoadState('networkidle')
 
   // Verify the email was entered (e.g., appears on the page or in a summary)
   await formPage.verifySuccessBannerEmailUpdated()
@@ -67,7 +46,6 @@ test('1.4.2 - should update email address for form submissions', async ({
   // Update the email address
   await emailInput.fill('new-admin@test.gov.uk')
   await formPage.saveAndContinueButton.click()
-  await page.waitForLoadState('networkidle')
 
   // Assert the new email is visible
   await expect(
@@ -77,39 +55,23 @@ test('1.4.2 - should update email address for form submissions', async ({
   })
 })
 
-test('1.4.3 - should delete an existing draft form', async ({ page }) => {
+test('1.4.3 - should delete an existing draft form', async ({
+  page,
+  newForm
+}) => {
   const libraryPage = new LibraryPage(page)
-  const formPage = new FormPage(page)
-  await libraryPage.goto()
-  const formName = 'Automated test - Playwright form ' + faker.string.uuid()
-  await libraryPage.clickCreateForm()
-  await formPage.enterFormName(formName)
-  await formPage.selectRadioOption('Environment Agency')
-  await formPage.fillTeamDetails('Team A', 'test@test.gov.uk')
-
   await libraryPage.deleteForm()
 
-  await page.getByRole('textbox', { name: 'Form name' }).fill(formName)
-  await page.getByRole('textbox', { name: 'Form name' }).press('Enter')
-
-  const searchResult = await page.getByRole('heading', {
-    name: 'There are no matching forms'
-  })
-  await expect(searchResult).toBeVisible()
+  await libraryPage.searchForm(newForm.name)
+  await expect(
+    page.getByRole('heading', { name: 'There are no matching forms' })
+  ).toBeVisible()
 })
 
-test('1.4.4 - should add a phone number for support', async ({ page }) => {
-  // Create a form
-  const formPage = new FormPage(page)
-  await formPage.goTo()
-  const formName =
-    'Automated test - Playwright form ' +
-    Math.random().toString().substring(0, 10)
-
-  await formPage.enterFormName(formName)
-  await formPage.selectRadioOption('Environment Agency')
-  await formPage.fillTeamDetails('Team A', 'test@test.gov.uk')
-
+test('1.4.4 - should add a phone number for support', async ({
+  page,
+  formPage
+}) => {
   // Use locator from FormPage.ts for 'Enter phone number for support' link
   const supportPhone = '01234 567890'
   await formPage.enterPhoneNumberLink.click()
@@ -123,24 +85,15 @@ test('1.4.4 - should add a phone number for support', async ({ page }) => {
   await expect(page.getByText(supportPhone, { exact: true })).toBeVisible()
 })
 
-test('1.4.5 - should update phone number for support', async ({ page }) => {
-  // Create a form
-  const formPage = new FormPage(page)
-  await formPage.goTo()
-  const formName =
-    'Automated test - Playwright form ' +
-    Math.random().toString().substring(0, 10)
-
-  await formPage.enterFormName(formName)
-  await formPage.selectRadioOption('Environment Agency')
-  await formPage.fillTeamDetails('Team A', 'test@test.gov.uk')
-
+test('1.4.5 - should update phone number for support', async ({
+  page,
+  formPage
+}) => {
   // Add initial phone number for support
   const initialPhone = '01234 567890'
   await formPage.enterPhoneNumberLink.click()
   await formPage.supportPhoneInput.fill(initialPhone)
   await formPage.saveAndContinueButton.click()
-  await page.waitForLoadState('networkidle')
   await expect(page.getByText(initialPhone, { exact: true })).toBeVisible()
 
   // Update the phone number for support
@@ -148,22 +101,13 @@ test('1.4.5 - should update phone number for support', async ({ page }) => {
   await formPage.changePhoneNumberLink.click()
   await formPage.supportPhoneInput.fill(updatedPhone)
   await formPage.saveAndContinueButton.click()
-  await page.waitForLoadState('networkidle')
   await expect(page.getByText(updatedPhone, { exact: true })).toBeVisible()
 })
 
-test('1.4.6 - should add email address for support', async ({ page }) => {
-  // Create a form
-  const formPage = new FormPage(page)
-  await formPage.goTo()
-  const formName =
-    'Automated test - Playwright form ' +
-    Math.random().toString().substring(0, 10)
-
-  await formPage.enterFormName(formName)
-  await formPage.selectRadioOption('Environment Agency')
-  await formPage.fillTeamDetails('Team A', 'test@test.gov.uk')
-
+test('1.4.6 - should add email address for support', async ({
+  page,
+  formPage
+}) => {
   // Add email address for support
   const supportEmail = 'support@email.com'
   await formPage.enterEmailAddressForSupportLink.click()
@@ -174,25 +118,16 @@ test('1.4.6 - should add email address for support', async ({ page }) => {
     .fill('We aim to respond within 10 working days')
 
   await formPage.saveAndContinueButton.click()
-  await page.waitForLoadState('networkidle')
   await expect(page.getByText(supportEmail, { exact: true })).toBeVisible()
   await expect(
     page.getByText('We aim to respond within 10 working days', { exact: true })
   ).toBeVisible()
 })
 
-test('1.4.7 - should update email address for support', async ({ page }) => {
-  // Create a form
-  const formPage = new FormPage(page)
-  await formPage.goTo()
-  const formName =
-    'Automated test - Playwright form ' +
-    Math.random().toString().substring(0, 10)
-
-  await formPage.enterFormName(formName)
-  await formPage.selectRadioOption('Environment Agency')
-  await formPage.fillTeamDetails('Team A', 'test@test.gov.uk')
-
+test('1.4.7 - should update email address for support', async ({
+  page,
+  formPage
+}) => {
   // Add email address for support
   const supportEmail = 'support@email.com'
   await formPage.enterEmailAddressForSupportLink.click()
@@ -202,7 +137,6 @@ test('1.4.7 - should update email address for support', async ({ page }) => {
     .getByRole('textbox', { name: 'Response time' })
     .fill('We aim to respond within 10 working days')
   await formPage.saveAndContinueButton.click()
-  await page.waitForLoadState('networkidle')
   await expect(page.getByText(supportEmail, { exact: true })).toBeVisible()
   await expect(
     page.getByText('We aim to respond within 10 working days', { exact: true })
@@ -215,24 +149,15 @@ test('1.4.7 - should update email address for support', async ({ page }) => {
     .getByRole('textbox', { name: 'Email address' })
     .fill(updatedSupportEmail)
   await formPage.saveAndContinueButton.click()
-  await page.waitForLoadState('networkidle')
   await expect(
     page.getByText(updatedSupportEmail, { exact: true })
   ).toBeVisible()
 })
 
-test('1.4.8 - should add online contact link for support', async ({ page }) => {
-  // Create a form
-  const formPage = new FormPage(page)
-  await formPage.goTo()
-  const formName =
-    'Automated test - Playwright form ' +
-    Math.random().toString().substring(0, 10)
-
-  await formPage.enterFormName(formName)
-  await formPage.selectRadioOption('Environment Agency')
-  await formPage.fillTeamDetails('Team A', 'test@test.gov.uk')
-
+test('1.4.8 - should add online contact link for support', async ({
+  page,
+  formPage
+}) => {
   // Add online contact link for support
   const supportContactLink = 'https://support.example.com/contact'
   const textForOnlineSupport = 'Online contact form'
@@ -248,7 +173,6 @@ test('1.4.8 - should add online contact link for support', async ({ page }) => {
   await contactInput.fill(supportContactLink)
   await textToDescribeTheContact.fill(textForOnlineSupport)
   await formPage.saveAndContinueButton.click()
-  await page.waitForLoadState('networkidle')
   await expect(
     page.getByText(supportContactLink, { exact: true })
   ).toBeVisible()
@@ -257,18 +181,7 @@ test('1.4.8 - should add online contact link for support', async ({ page }) => {
   ).toBeVisible()
 })
 
-test('1.4.9 - should add what happens next', async ({ page }) => {
-  // Create a form
-  const formPage = new FormPage(page)
-  await formPage.goTo()
-  const formName =
-    'Automated test - Playwright form ' +
-    Math.random().toString().substring(0, 10)
-
-  await formPage.enterFormName(formName)
-  await formPage.selectRadioOption('Environment Agency')
-  await formPage.fillTeamDetails('Team A', 'test@test.gov.uk')
-
+test('1.4.9 - should add what happens next', async ({ page, formPage }) => {
   // Add what happens next
   const whatHappensNextText =
     'You will receive a confirmation email and next steps.'
@@ -278,24 +191,12 @@ test('1.4.9 - should add what happens next', async ({ page }) => {
   })
   await whatHappensNextInput.fill(whatHappensNextText)
   await formPage.saveAndContinueButton.click()
-  await page.waitForLoadState('networkidle')
   await expect(
     page.getByText(whatHappensNextText, { exact: true })
   ).toBeVisible()
 })
 
-test('1.4.10 - should update what happens next', async ({ page }) => {
-  // Create a form
-  const formPage = new FormPage(page)
-  await formPage.goTo()
-  const formName =
-    'Automated test - Playwright form ' +
-    Math.random().toString().substring(0, 10)
-
-  await formPage.enterFormName(formName)
-  await formPage.selectRadioOption('Environment Agency')
-  await formPage.fillTeamDetails('Team A', 'test@test.gov.uk')
-
+test('1.4.10 - should update what happens next', async ({ page, formPage }) => {
   // Add what happens next
   const whatHappensNextText =
     'You will receive a confirmation email and next steps.'
@@ -305,7 +206,6 @@ test('1.4.10 - should update what happens next', async ({ page }) => {
   })
   await whatHappensNextInput.fill(whatHappensNextText)
   await formPage.saveAndContinueButton.click()
-  await page.waitForLoadState('networkidle')
   await expect(
     page.getByText(whatHappensNextText, { exact: true })
   ).toBeVisible()
@@ -316,26 +216,15 @@ test('1.4.10 - should update what happens next', async ({ page }) => {
   await formPage.changeSubmissionGuidance.click()
   await whatHappensNextInput.fill(updatedWhatHappensNextText)
   await formPage.saveAndContinueButton.click()
-  await page.waitForLoadState('networkidle')
   await expect(
     page.getByText(updatedWhatHappensNextText, { exact: true })
   ).toBeVisible()
 })
 
 test('1.4.11 - should add a privacy notice URL for the form', async ({
-  page
+  page,
+  formPage
 }) => {
-  // Create a form
-  const formPage = new FormPage(page)
-  await formPage.goTo()
-  const formName =
-    'Automated test - Playwright form ' +
-    Math.random().toString().substring(0, 10)
-
-  await formPage.enterFormName(formName)
-  await formPage.selectRadioOption('Environment Agency')
-  await formPage.fillTeamDetails('Team A', 'test@test.gov.uk')
-
   // Go to privacy notice page
   await formPage.addPrivacyNoticeLink.click()
 
@@ -351,19 +240,9 @@ test('1.4.11 - should add a privacy notice URL for the form', async ({
 })
 
 test('1.4.12 - should add a privacy notice markdown content for the form', async ({
-  page
+  page,
+  formPage
 }) => {
-  // Create a form
-  const formPage = new FormPage(page)
-  await formPage.goTo()
-  const formName =
-    'Automated test - Playwright form ' +
-    Math.random().toString().substring(0, 10)
-
-  await formPage.enterFormName(formName)
-  await formPage.selectRadioOption('Environment Agency')
-  await formPage.fillTeamDetails('Team A', 'test@test.gov.uk')
-
   // Go to privacy notice page
   await formPage.addPrivacyNoticeLink.click()
 
@@ -381,18 +260,7 @@ test('1.4.12 - should add a privacy notice markdown content for the form', async
   await expect(page.getByText('privacy line 1')).toBeVisible()
 })
 
-test('1.4.13 - should amend team name', async ({ page }) => {
-  // Create a form
-  const formPage = new FormPage(page)
-  await formPage.goTo()
-  const formName =
-    'Automated test - Playwright form ' +
-    Math.random().toString().substring(0, 10)
-
-  await formPage.enterFormName(formName)
-  await formPage.selectRadioOption('Environment Agency')
-  await formPage.fillTeamDetails('Team A', 'test@test.gov.uk')
-
+test('1.4.13 - should amend team name', async ({ page, formPage }) => {
   // Navigate to team details page and amend team name
   await formPage.clickChangeTeamNameLink()
   const teamDetailsPage = new TeamDetailsPage(page)
@@ -400,7 +268,6 @@ test('1.4.13 - should amend team name', async ({ page }) => {
   const updatedTeamName = 'Updated Team Name'
   await teamDetailsPage.fillTeamDetails(updatedTeamName, 'test@test.gov.uk')
   await teamDetailsPage.clickSaveAndContinue()
-  await page.waitForLoadState('networkidle')
 
   // Assert the updated team name is visible
   await expect(page.getByText(updatedTeamName, { exact: true })).toBeVisible()
