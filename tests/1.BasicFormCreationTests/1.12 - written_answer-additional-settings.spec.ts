@@ -165,7 +165,7 @@ test('1.12b - long answer additional settings persist (min/max/regex/classes)', 
   await expect(editQuestionPage.minLengthInput).toHaveValue('50')
   await expect(editQuestionPage.maxLengthInput).toHaveValue('500')
   const regexValue = await editQuestionPage.regexInput.inputValue()
-  await expect(regexValue).toContain('A-Za-z0-9')
+  expect(regexValue).toContain('A-Za-z0-9')
   await expect(editQuestionPage.classesInput).toHaveValue(
     'govuk-textarea--large'
   )

@@ -25,7 +25,7 @@ export class SubmissionMapReviewPage {
       `div.app-location-field--preview[data-locationtype="${type}"]`
     )
     if (count > 1) {
-      await expect(await mapContainer.count()).toBe(count)
+      await expect(mapContainer).toHaveCount(count)
     } else {
       await expect(mapContainer).toBeVisible()
     }
@@ -40,13 +40,14 @@ export class SubmissionMapReviewPage {
   ) {
     if (count > 1) {
       for (let i = 0; i < count; i++) {
-        const mapLayerAttribute = await map
-          .nth(i)
-          .getAttribute('data-maplayers')
-        await expect(mapLayerAttribute).toBe(mapLayers.join(',') || '')
+        await expect(map.nth(i)).toHaveAttribute(
+          'data-maplayers',
+          mapLayers.join(',') || ''
+        )
       }
     } else {
-      await expect(await map.getAttribute('data-maplayers')).toBe(
+      await expect(map).toHaveAttribute(
+        'data-maplayers',
         mapLayers.join(',') || ''
       )
     }
@@ -56,7 +57,7 @@ export class SubmissionMapReviewPage {
     const mapContainer = this.page.locator(`div.app-geospatial-field--preview`)
 
     if (count > 1) {
-      await expect(await mapContainer.count()).toBe(count)
+      await expect(mapContainer).toHaveCount(count)
     } else {
       await expect(mapContainer).toBeVisible()
     }

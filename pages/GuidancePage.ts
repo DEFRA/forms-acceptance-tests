@@ -72,7 +72,6 @@ export class GuidancePage extends BasePage {
   }
 
   async verifyStructureBeforeSaving() {
-    await this.waitForNetworkIdle()
     await expect(this.getMainHeadingLocator()).toBeVisible()
     await expect(this.pageHeadingInput).toBeVisible()
     await expect(this.pageHeadingHint).toBeVisible()
@@ -87,7 +86,6 @@ export class GuidancePage extends BasePage {
   }
 
   async verifyStructureAfterSaving() {
-    await this.waitForNetworkIdle()
     await expect(this.getMainHeadingLocator()).toBeVisible()
     await expect(this.pageHeadingInput).toBeVisible()
     await expect(this.pageHeadingHint).toBeVisible()

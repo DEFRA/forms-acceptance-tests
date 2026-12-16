@@ -1,6 +1,7 @@
 import type { Page } from '@playwright/test'
 import { expect, test } from '~/tests/fixtures.js'
 import { fileURLToPath } from 'node:url'
+import { getHref } from '~/tests/utils/links.js'
 
 import type { FormPage } from '~/pages/FormPage.js'
 import { PrivacyNoticePage } from '~/pages/PrivacyNoticePage.js'
@@ -24,7 +25,7 @@ type SubmissionData = {
   } | null
 }
 
-type UploadAttemptResult = 'uploaded' | 'missing-file' | 'pending'
+type UploadAttemptResult = 'uploaded' | 'missing-file'
 
 function extractDownloadUrlFromResponseHtml(html: string) {
   const match =
@@ -164,15 +165,7 @@ async function getLiveFormUrl(page: Page) {
     .first()
 
   await expect(liveLink).toBeVisible()
-
-  const href = await liveLink.getAttribute('href')
-  expect(href).toBeTruthy()
-
-  if (!href) {
-    throw new Error('Expected live form link to have an href')
-  }
-
-  return href
+  return getHref(liveLink)
 }
 
 async function startFormIfRequired(page: Page) {
@@ -212,44 +205,15 @@ async function setSupportingEvidenceFile(page: Page) {
 async function waitForSupportingEvidenceUpload(
   page: Page
 ): Promise<UploadAttemptResult> {
-  let uploadResult: UploadAttemptResult = 'pending'
+  const uploaded = page.getByText('1 file uploaded', { exact: true })
+  const missingFile = page.getByText('Error: Select a file', { exact: true })
 
-  await expect
-    .poll(
-      async () => {
-        if (
-          await page
-            .getByText('1 file uploaded', { exact: true })
-            .isVisible()
-            .catch(() => false)
-        ) {
-          uploadResult = 'uploaded'
-          return true
-        }
+  await expect(
+    uploaded.or(missingFile).first(),
+    'Expected supporting evidence upload to succeed or surface a validation error'
+  ).toBeVisible({ timeout: 10_000 })
 
-        if (
-          await page
-            .getByText('Error: Select a file', { exact: true })
-            .isVisible()
-            .catch(() => false)
-        ) {
-          uploadResult = 'missing-file'
-          return true
-        }
-
-        uploadResult = 'pending'
-        return false
-      },
-      {
-        intervals: [1_000],
-        timeout: 10_000,
-        message:
-          'Expected supporting evidence upload to succeed or surface a validation error'
-      }
-    )
-    .toBe(true)
-  await page.waitForTimeout(1000)
-  return uploadResult
+  return (await uploaded.isVisible()) ? 'uploaded' : 'missing-file'
 }
 
 async function uploadSupportingEvidence(page: Page) {

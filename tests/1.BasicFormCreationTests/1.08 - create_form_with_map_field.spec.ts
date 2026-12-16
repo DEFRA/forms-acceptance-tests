@@ -1,5 +1,7 @@
 import type { Page } from '@playwright/test'
 import { test, expect } from '~/tests/fixtures.js'
+import { getHref } from '~/tests/utils/links.js'
+import { closeMapHelpOverlay } from '~/tests/utils/map.js'
 
 import { PrivacyNoticePage } from '~/pages/PrivacyNoticePage.js'
 import { TermsAndConditionsPage } from '~/pages/TermsAndConditionsPage.js'
@@ -79,19 +81,6 @@ async function seedGeospatialFeatures(page: Page) {
       field.dispatchEvent(new Event('input', { bubbles: true }))
       field.dispatchEvent(new Event('change', { bubbles: true }))
     }, seededGeospatialFeatures)
-}
-
-async function closeMapHelpOverlay(page: Page) {
-  const overlay = page.getByRole('dialog', { name: 'How to use this map' })
-  const closeButton = overlay.getByRole('button', {
-    name: 'Close How to use this map'
-  })
-
-  if (await overlay.isVisible().catch(() => false)) {
-    await closeButton.click({ force: true })
-  }
-
-  await expect(overlay).toBeHidden()
 }
 
 async function completeOverviewForPublishing(page: Page) {
@@ -184,15 +173,7 @@ async function getLiveFormUrl(page: Page) {
     .first()
 
   await expect(liveLink).toBeVisible()
-
-  const href = await liveLink.getAttribute('href')
-  expect(href).toBeTruthy()
-
-  if (!href) {
-    throw new Error('Expected live form link to have an href')
-  }
-
-  return href
+  return getHref(liveLink)
 }
 
 async function startFormIfRequired(page: Page) {
@@ -297,7 +278,7 @@ test('1.8 - should create a new form with an area or points on a map question', 
     })
     .toEqual(seededLocationDescriptions)
 
-  await page.getByRole('button', { name: 'Continue' }).click({ force: true })
+  await page.getByRole('button', { name: 'Continue' }).click()
 
   await expect(page).toHaveURL(/\/summary(?:#|\?|$)/)
   await expect(

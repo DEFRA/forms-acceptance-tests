@@ -87,16 +87,6 @@ export class PageOverview {
   }
 
   async clickChangeLinkForQuestionByName(questionName: string) {
-    // Wait for the page to be fully loaded
-    await this.page.waitForLoadState('networkidle')
-
-    // Wait for the success banner to appear and disappear (if present)
-    const successBanner = this.page.locator('text=Changes saved successfully')
-    if (await successBanner.isVisible({ timeout: 1000 }).catch(() => false)) {
-      await successBanner.waitFor({ state: 'visible', timeout: 5000 })
-    }
-
-    // Now find and click the Change link
     const changeLink = this.page.locator(
       `dd.govuk-summary-list__value >> text=${questionName} >> .. >> dd.govuk-summary-list__actions >> a.govuk-link`,
       { hasText: 'Change' }
@@ -185,17 +175,8 @@ export class PageOverview {
     await this.reorderPagesButton.click()
   }
 
-  async getPageTitles(): Promise<string[]> {
-    // Select all h3.govuk-summary-card__title, extract the text after the first colon and trim it
-    return this.page.$$eval('h3.govuk-summary-card__title', (nodes) =>
-      nodes
-        .map((n) => n.textContent || '')
-        .map((text) => {
-          const parts = text.split(':')
-          return parts.length > 1
-            ? parts.slice(1).join(':').trim()
-            : text.trim()
-        })
-    )
+  /** The page cards' titles, in the order the overview lists them */
+  get pageTitles() {
+    return this.page.locator('h3.govuk-summary-card__title')
   }
 }

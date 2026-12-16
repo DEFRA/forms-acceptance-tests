@@ -56,7 +56,8 @@ test('1.3.3 - should display error for missing email address', async ({
   const errorMessage = await formPage.getErrorMessage()
   expect(errorMessage).toContain('Enter a shared team email address')
 })
-;[
+
+const invalidTeamEmails = [
   {
     email: 'invalid-email',
     expected: 'Enter a shared team email address in the correct format'
@@ -69,7 +70,9 @@ test('1.3.3 - should display error for missing email address', async ({
     email: 'test@',
     expected: 'Enter a shared team email address in the correct format'
   }
-].forEach(({ email, expected }) => {
+]
+
+for (const { email, expected } of invalidTeamEmails) {
   test.describe(() => {
     test.beforeEach(async ({ page }) => {
       const libraryPage = new LibraryPage(page)
@@ -85,6 +88,7 @@ test('1.3.3 - should display error for missing email address', async ({
       await formPage.enterFormName(formName)
       await formPage.selectRadioOption('Defra')
     })
+
     test(`1.3.4 - testing with email "${email}" and expected message "${expected}"`, async ({
       page
     }) => {
@@ -94,7 +98,7 @@ test('1.3.3 - should display error for missing email address', async ({
       await formPage.checkErrorIsDisplayed(expected)
     })
   })
-})
+}
 
 test('1.3.5 - should display error for missing Lead Organisation', async ({
   page

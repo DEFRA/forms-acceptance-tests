@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test'
 import { expect, test } from '~/tests/fixtures.js'
+import { getHref } from '~/tests/utils/links.js'
 import type { FormPage } from '~/pages/FormPage.js'
 import type { SelectPageTypePage } from '~/pages/SelectPageTypePage.js'
 import type { SelectQuestionTypePage } from '~/pages/SelectQuestionTypePage.js'
@@ -41,14 +42,7 @@ async function getPreviewUrlFromOverview(page: Page) {
   await page.getByRole('link', { name: 'Back to form overview' }).click()
   await expect(page).toHaveURL(/\/library\/[^/?#]+$/)
 
-  const previewUrl = await page
-    .locator('dt:has-text("Preview link") + dd a')
-    .first()
-    .getAttribute('href')
-
-  expect(previewUrl).toBeTruthy()
-
-  return previewUrl as string
+  return getHref(page.locator('dt:has-text("Preview link") + dd a').first())
 }
 
 async function submitPreviewForm(page: Page, previewUrl: string) {

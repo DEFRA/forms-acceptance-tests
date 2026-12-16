@@ -45,12 +45,21 @@ export class EditConditionPage {
 
   async selectQuestion(label: string) {
     await this.selectQuestionDropdown.selectOption({ label })
-    await this.selectQuestionButton.click()
+    // The page reloads with the operators for that question
+    await this.clickAndWaitForReload(this.selectQuestionButton)
   }
 
   async selectOperator(label: string) {
     await this.operatorDropdown.selectOption({ label })
-    await this.selectOperatorButton.click()
+    // The page reloads with the value field for that operator
+    await this.clickAndWaitForReload(this.selectOperatorButton)
+  }
+
+  /** Clicks a button that posts the form, and waits for the new page */
+  private async clickAndWaitForReload(button: Locator) {
+    const reloaded = this.page.waitForEvent('load')
+    await button.click()
+    await reloaded
   }
 
   async addAnotherCondition() {

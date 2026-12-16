@@ -26,17 +26,10 @@ test('3.1.2 - should create a condition', async ({ page, pageOverview }) => {
   await pageOverview.goToCreateNewCondition()
   const editConditionPage = new EditConditionPage(page)
   await editConditionPage.selectQuestion('Page 1: What is your name?')
-  // Wait for the page to be fully loaded
-  await page.waitForLoadState('networkidle')
-
   await editConditionPage.selectOperator('Is')
-  // Wait for the page to be fully loaded
-  await page.waitForLoadState('networkidle')
 
-  const valueInput = page.locator('input[name="items[0][value]"]')
-  if (await valueInput.isVisible()) {
-    await valueInput.fill('Bob')
-  }
+  // "Is" on a text question always asks for a value
+  await page.locator('input[name="items[0][value]"]').fill('Bob')
   await editConditionPage.setConditionName('Name is Bob')
   await editConditionPage.saveCondition()
 

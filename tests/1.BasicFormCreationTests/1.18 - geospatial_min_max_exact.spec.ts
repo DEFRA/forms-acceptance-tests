@@ -3,6 +3,7 @@ import { test, expect } from '~/tests/fixtures.js'
 import type { PageOverview } from '~/pages/PageOverview.js'
 import type { EditQuestionPage } from '~/pages/EditQuestionPage.js'
 import { getPreviewUrl } from '~/tests/utils/preview.js'
+import { closeMapHelpOverlay } from '~/tests/utils/map.js'
 
 /**
  * Covers the "Minimum items", "Maximum items" and "Exact items" additional
@@ -176,20 +177,6 @@ function pointFeatures(count: number) {
   }))
 }
 
-async function closeMapHelpOverlay(page: Page) {
-  const overlay = page.getByRole('dialog', { name: 'How to use this map' })
-  // The map can open its help after the page has loaded, so keep closing it
-  // until it stays closed
-  await expect(async () => {
-    if (await overlay.isVisible()) {
-      await overlay
-        .getByRole('button', { name: 'Close How to use this map' })
-        .click({ force: true })
-    }
-    await expect(overlay).toBeHidden({ timeout: 1_000 })
-  }).toPass({ timeout: 15_000 })
-}
-
 async function openPreview(
   page: Page,
   counts: FeatureCounts,
@@ -226,12 +213,12 @@ async function defineFeatures(page: Page, count: number) {
 }
 
 async function continueAndExpectError(page: Page, message: string) {
-  await page.getByRole('button', { name: 'Continue' }).click({ force: true })
+  await page.getByRole('button', { name: 'Continue' }).click()
   await expect(errorSummary(page)).toContainText(message)
 }
 
 async function continueAndExpectNextPage(page: Page, count: number) {
-  await page.getByRole('button', { name: 'Continue' }).click({ force: true })
+  await page.getByRole('button', { name: 'Continue' }).click()
   await expect(errorSummary(page)).toBeHidden()
   await expect(page).toHaveURL(/\/summary(?:#|\?|$)/)
   await expect(page.getByText(`Added ${count} locations`)).toBeVisible()

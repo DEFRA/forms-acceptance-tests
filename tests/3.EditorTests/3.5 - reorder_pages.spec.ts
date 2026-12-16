@@ -112,6 +112,7 @@ test('should allow re-ordering of pages and display Save button', async ({
 
   // Step 7: Verify the new order
   await pageOverview.verifySuccessBanner('Changes saved successfully')
-  const pageTitles = await pageOverview.getPageTitles()
-  expect(pageTitles[0]).toContain('What is your favourite fruit')
+  await expect(pageOverview.pageTitles.first()).toContainText(
+    'What is your favourite fruit'
+  )
 })
