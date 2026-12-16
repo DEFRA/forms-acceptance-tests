@@ -69,15 +69,6 @@ export class PageListingPage {
     await this.downloadFormButton.click()
   }
 
-  async getPageSummaryCardByTitle(title: string): Promise<Locator> {
-    return this.page
-      .locator('.govuk-summary-card__title', { hasText: title })
-      .first()
-      .locator('..')
-      .locator('..')
-      .locator('..')
-  }
-
   async verifyStructure() {
     await expect(this.mainHeading).toBeVisible()
     await expect(this.caption).toBeVisible()

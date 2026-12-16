@@ -63,7 +63,8 @@ export class PageOverview {
       name: 'Control who can see this page based on previous answers'
     })
     this.noConditionsMessage = page.getByText(
-      'No conditions available to use. Create a new condition.'
+      'No conditions available to use. Create a new condition.',
+      { exact: true }
     )
     this.conditionsManagerLink = page.getByRole('link', {
       name: 'conditions manager'

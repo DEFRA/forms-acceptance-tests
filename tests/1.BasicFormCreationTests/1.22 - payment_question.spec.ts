@@ -42,13 +42,17 @@ test.describe('1.22 - Payment question: amount', () => {
     })
 
     // Page preview in the designer
-    await expect(page.getByText('Payment required').first()).toBeVisible()
-    await expect(page.getByText('£12.50').first()).toBeVisible()
+    await expect(
+      page.getByText('Payment required', { exact: true }).first()
+    ).toBeVisible()
+    await expect(
+      page.getByText('£12.50', { exact: true }).first()
+    ).toBeVisible()
 
     // The pages list summarises the payment
     await page.goto(pagesUrl)
-    await expect(page.getByText('Licence fee')).toBeVisible()
-    await expect(page.getByText('£12.50')).toBeVisible()
+    await expect(page.getByText('Licence fee', { exact: true })).toBeVisible()
+    await expect(page.getByText('£12.50', { exact: true })).toBeVisible()
   })
 
   test('1.22.2 - the default amount starts at £0', async ({ page }) => {
@@ -71,7 +75,9 @@ test.describe('1.22 - Payment question: amount', () => {
       await addPaymentQuestion(page, pagesUrl, { amount })
 
       await page.goto(pagesUrl)
-      await expect(page.getByText('Total amount')).toBeVisible()
+      await expect(
+        page.getByText('Total amount', { exact: true })
+      ).toBeVisible()
       await expect(page.getByText(label, { exact: true })).toBeVisible()
     })
   }
@@ -119,8 +125,8 @@ test.describe('1.22 - Payment question: amount', () => {
     await page.waitForURL('**/questions')
 
     await page.goto(pagesUrl)
-    await expect(page.getByText('£99.99')).toBeVisible()
-    await expect(page.getByText('£12.50')).toHaveCount(0)
+    await expect(page.getByText('£99.99', { exact: true })).toBeVisible()
+    await expect(page.getByText('£12.50', { exact: true })).toHaveCount(0)
   })
 })
 
@@ -273,8 +279,10 @@ test.describe('1.22 - Payment question in the runner preview', () => {
     await expect(
       page.getByRole('heading', { name: 'Payment required' })
     ).toBeVisible()
-    await expect(page.getByText('Abstraction licence fee')).toBeVisible()
-    await expect(page.getByText('£1,234.50')).toBeVisible()
+    await expect(
+      page.getByText('Abstraction licence fee', { exact: true })
+    ).toBeVisible()
+    await expect(page.getByText('£1,234.50', { exact: true })).toBeVisible()
     await expect(
       page.getByRole('button', { name: 'Add payment details' })
     ).toBeVisible()

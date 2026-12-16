@@ -1,7 +1,8 @@
-import { type Page } from '@playwright/test'
+import { expect, type Page } from '@playwright/test'
 
 import { PrivacyNoticePage } from '~/pages/PrivacyNoticePage.js'
 import { TermsAndConditionsPage } from '~/pages/TermsAndConditionsPage.js'
+import { getHref } from '~/tests/utils/links.js'
 
 /**
  * Fills in everything the form overview needs before "Make draft live" can
@@ -83,4 +84,23 @@ export async function makeDraftLive(page: Page, slug: string) {
   await page.goto(`/library/${slug}/manage-form/make-draft-live`)
   await page.getByRole('button', { name: 'Make draft live' }).click()
   await page.waitForLoadState('domcontentloaded')
+}
+
+/**
+ * Fills in the form details, agrees to the terms and conditions and makes the
+ * draft live. Returns the live form's URL, from the overview.
+ */
+export async function publishForm(page: Page, slug: string) {
+  await completeFormDetailsForPublishing(page, slug)
+  await makeDraftLive(page, slug)
+  await expect(page).toHaveURL(new RegExp(`/library/${slug}$`))
+  await expect(page.getByText('Live', { exact: true }).first()).toBeVisible()
+  return getLiveFormUrl(page)
+}
+
+/** The live form link on the form overview */
+export async function getLiveFormUrl(page: Page) {
+  return getHref(
+    page.locator('a[href*="/form/"]:not([href*="/preview/"])').first()
+  )
 }

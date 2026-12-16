@@ -9,7 +9,7 @@ test('4.1.1 - View submission', async ({ page }) => {
   await page.waitForURL('**/submission/34E-FJR-84A')
 
   await submissionPage.verifyMainHeading('34E-FJR-84A')
-  await submissionPage.verifyLede('Submitted on 07 August 2026 at 5:41')
+  await submissionPage.verifyLede('Submitted on 07 August 2026 at 5:41pm')
 
   await submissionPage.verifySectionHeading('Section 1')
   await submissionPage.verifySectionHeading('Section 2')

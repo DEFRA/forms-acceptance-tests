@@ -28,6 +28,8 @@ export class PageConditionsPage {
   }
 
   async assertConditionApplied(conditionName: string) {
-    await expect(this.page.getByText(conditionName)).toBeVisible()
+    await expect(
+      this.page.getByText(conditionName, { exact: true })
+    ).toBeVisible()
   }
 }

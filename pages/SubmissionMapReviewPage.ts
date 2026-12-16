@@ -13,7 +13,9 @@ export class SubmissionMapReviewPage {
   constructor(page: Page) {
     this.page = page
     this.mainHeading = page.getByRole('heading')
-    this.lede = page.getByText('Submitted on 07 August 2026 at 5:41')
+    this.lede = page.getByText('Submitted on 07 August 2026 at 5:41pm', {
+      exact: true
+    })
   }
 
   async verifyMainHeading(name: string) {

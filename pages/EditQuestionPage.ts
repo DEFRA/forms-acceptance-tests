@@ -88,7 +88,9 @@ export class EditQuestionPage extends BasePage {
     this.itemTextBox = page.getByRole('textbox', { name: 'Item' })
     this.saveItemButton = page.getByRole('button', { name: 'Save item' })
     this.radioHint = page.locator('#radioHint')
-    this.advancedFeaturesLink = page.getByText('Advanced features')
+    this.advancedFeaturesLink = page.getByText('Advanced features', {
+      exact: true
+    })
     this.uniqueIdentifierInput = page.getByRole('textbox', {
       name: 'Unique identifier (optional)'
     })
@@ -96,7 +98,7 @@ export class EditQuestionPage extends BasePage {
     this.reorderLink = page.getByRole('link', { name: 'Re-order' })
     this.doneLink = page.getByRole('link', { name: 'Done' })
     this.pagePreviewLabel = page.getByLabel('Page preview')
-    this.questionText = page.getByText('Question')
+    this.questionText = page.getByText('Question', { exact: true })
   }
 
   async getPageHeadingText(): Promise<string> {
@@ -143,7 +145,9 @@ export class EditQuestionPage extends BasePage {
     // only click when it is closed or the click would close it. Others (such
     // as location fields before a format is chosen) show a plain heading with
     // no <details>, so just click as before.
-    const toggle = this.page.getByText('Additional settings (optional)')
+    const toggle = this.page.getByText('Additional settings (optional)', {
+      exact: true
+    })
     const details = this.page.locator('details', { has: toggle })
     // Wait for the page, or a slow load counts no <details> and the click
     // closes a section that was open

@@ -3,6 +3,7 @@ import { test, expect } from '~/tests/fixtures.js'
 import type { PageOverview } from '~/pages/PageOverview.js'
 import type { EditQuestionPage } from '~/pages/EditQuestionPage.js'
 import { getPreviewUrl } from '~/tests/utils/preview.js'
+import { errorSummary } from '~/tests/utils/runner.js'
 
 /**
  * Covers the "Minimum items", "Maximum items" and "Exact items" additional
@@ -42,12 +43,6 @@ test.beforeEach(
 // Applies to fixtures and hooks as well as the tests, so creating the form is
 // not held to the 15 second global timeout
 test.describe.configure({ timeout: 90_000 })
-
-function errorSummary(page: Page) {
-  // The designer's preview panel renders its own error summary, so only match
-  // the one GOV.UK Frontend initialises for the page
-  return page.locator('[data-module="govuk-error-summary"]')
-}
 
 async function openCheckCountSettings(
   pageOverview: PageOverview,

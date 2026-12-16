@@ -62,7 +62,9 @@ test.describe('1.23 - Payment API keys: test key', () => {
     // No live key yet
     await expect(fields.liveKey).toHaveValue('')
     await expect(fields.liveKey).toBeEnabled()
-    await expect(page.getByText('Live API key: No key exists')).toBeVisible()
+    await expect(
+      page.getByText('Live API key: No key exists', { exact: true })
+    ).toBeVisible()
     await expect(fields.clearLiveKeyLink).toHaveCount(0)
   })
 
@@ -143,12 +145,12 @@ test.describe('1.23 - Payment API keys: pending live key', () => {
 
     // No banner before a live key is added
     await page.goto(`/library/${slug}`)
-    await expect(page.getByText(PENDING_BANNER)).toHaveCount(0)
+    await expect(page.getByText(PENDING_BANNER, { exact: true })).toHaveCount(0)
 
     await seedPendingLiveKey(await getFormId(slug))
 
     await page.goto(`/library/${slug}`)
-    await expect(page.getByText(PENDING_BANNER)).toBeVisible()
+    await expect(page.getByText(PENDING_BANNER, { exact: true })).toBeVisible()
 
     await openPaymentQuestion(page, paymentPageUrl)
     const fields = paymentFields(page)
@@ -156,7 +158,9 @@ test.describe('1.23 - Payment API keys: pending live key', () => {
     await expect(fields.liveKey).toBeDisabled()
     await expect(page.getByText(/Pending API key:\s*Created at/)).toBeVisible()
     // The pending key is not in use until the form is published
-    await expect(page.getByText('Live API key: No key exists')).toBeVisible()
+    await expect(
+      page.getByText('Live API key: No key exists', { exact: true })
+    ).toBeVisible()
     await expect(fields.clearLiveKeyLink).toBeVisible()
   })
 
@@ -204,10 +208,12 @@ test.describe('1.23 - Payment API keys: pending live key', () => {
     await expect(fields.liveKey).toHaveValue('')
     await expect(fields.liveKey).toBeEnabled()
     await expect(page.getByText(/Pending API key/)).toHaveCount(0)
-    await expect(page.getByText('Live API key: No key exists')).toBeVisible()
+    await expect(
+      page.getByText('Live API key: No key exists', { exact: true })
+    ).toBeVisible()
 
     await page.goto(`/library/${slug}`)
-    await expect(page.getByText(PENDING_BANNER)).toHaveCount(0)
+    await expect(page.getByText(PENDING_BANNER, { exact: true })).toHaveCount(0)
   })
 })
 
@@ -228,7 +234,7 @@ test.describe('1.23 - Payment API keys: deleting the payment question', () => {
     ).toBe(false)
 
     await page.goto(`/library/${slug}`)
-    await expect(page.getByText(PENDING_BANNER)).toHaveCount(0)
+    await expect(page.getByText(PENDING_BANNER, { exact: true })).toHaveCount(0)
   })
 
   test('1.23.9 - a new payment question after a delete starts with empty key fields', async ({
@@ -245,7 +251,9 @@ test.describe('1.23 - Payment API keys: deleting the payment question', () => {
     await expect(fields.testKey).toBeEnabled()
     await expect(fields.liveKey).toHaveValue('')
     await expect(fields.liveKey).toBeEnabled()
-    await expect(page.getByText('Live API key: No key exists')).toBeVisible()
+    await expect(
+      page.getByText('Live API key: No key exists', { exact: true })
+    ).toBeVisible()
 
     // The old key is gone, so a key must be entered again
     await fillAndSavePayment(page, {
