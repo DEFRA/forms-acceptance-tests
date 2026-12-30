@@ -235,11 +235,29 @@ export class EditQuestionPage extends BasePage {
     await this.previewErrorMessagesButton.click()
   }
 
+  /** The list options' text, in order */
+  get listItems() {
+    return this.page.locator(
+      'li.app-reorderable-list__item .option-label-display'
+    )
+  }
+
   async getListItems(): Promise<string[]> {
-    const listItems = await this.page
-      .locator('li.app-reorderable-list__item .option-label-display')
-      .allTextContents()
+    const listItems = await this.listItems.allTextContents()
     return listItems.map((item) => item.trim())
+  }
+
+  /** Changes the text of a list option */
+  async renameListItem(item: string, newText: string): Promise<void> {
+    await this.page
+      .locator('li.app-reorderable-list__item')
+      .filter({ hasText: item })
+      .getByRole('link', { name: 'Edit' })
+      .click()
+    await this.itemTextBox.fill(newText)
+    await this.saveItemButton.click()
+    await expect(this.itemTextBox).toBeHidden()
+    await expect(this.listItems.filter({ hasText: newText })).toBeVisible()
   }
 
   async addAutoCompleteOptions(options: string[]): Promise<void> {
