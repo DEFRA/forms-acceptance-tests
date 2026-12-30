@@ -1,4 +1,5 @@
 import { test as base } from '@playwright/test'
+import { CopyPageConfirmationPage } from '~/pages/CopyPageConfirmationPage.js'
 import { EditQuestionPage } from '~/pages/EditQuestionPage.js'
 import { FormPage } from '~/pages/FormPage.js'
 import { GuidancePage } from '~/pages/GuidancePage.js'
@@ -27,6 +28,7 @@ type Fixtures = {
   pageOverview: PageOverview
   editQuestionPage: EditQuestionPage
   guidancePage: GuidancePage
+  copyPageConfirmationPage: CopyPageConfirmationPage
   /**
    * A new draft form, with the browser on its "Add and edit pages". Created
    * only for tests that ask for it.
@@ -81,6 +83,9 @@ export const test = base.extend<Fixtures & Options>({
   },
   guidancePage: async ({ page }, use) => {
     await use(new GuidancePage(page))
+  },
+  copyPageConfirmationPage: async ({ page }, use) => {
+    await use(new CopyPageConfirmationPage(page))
   },
 
   draftForm: async ({ page, formNamePrefix }, use, testInfo) => {

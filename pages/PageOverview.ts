@@ -6,10 +6,12 @@ export class PageOverview {
   // Locators for page elements
   readonly pageHeading: Locator
   readonly successBanner: Locator
+  readonly pageCopiedBanner: Locator
   readonly questionList: Locator
   readonly previewPageButton: Locator
   readonly addAnotherQuestionButton: Locator
   readonly deletePageLink: Locator
+  readonly copyPageButton: Locator
   readonly pageHeadingCheckbox: Locator
   readonly pageHeadingInput: Locator
   readonly guidanceTextInput: Locator
@@ -37,12 +39,19 @@ export class PageOverview {
     this.successBanner = page.locator('div[role="alert"]', {
       hasText: 'Changes saved successfully'
     })
+    this.pageCopiedBanner = page.getByRole('alert').filter({
+      has: page.getByRole('heading', { name: 'Page copied', exact: true })
+    })
     this.questionList = page.locator('dl.govuk-summary-list')
     this.previewPageButton = page.getByRole('button', { name: 'Preview page' })
     this.addAnotherQuestionButton = page.getByRole('button', {
       name: 'Add another question'
     })
     this.deletePageLink = page.getByText('Delete page', { exact: true })
+    this.copyPageButton = page.getByRole('button', {
+      name: 'Copy page',
+      exact: true
+    })
     this.pageHeadingCheckbox = page.locator('#pageHeadingAndGuidance')
     this.pageHeadingInput = page.getByRole('textbox', { name: 'Page heading' })
     this.guidanceTextInput = page.getByLabel('Guidance text (optional)')
